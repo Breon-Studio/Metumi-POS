@@ -241,7 +241,7 @@ export function PosApp() {
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-2.5">
+      <header className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-white px-6 py-3">
         <Logo className="h-10" />
         <div className="leading-tight">
           <div className="eyebrow">Point of sale</div>
@@ -249,7 +249,7 @@ export function PosApp() {
             {boot.terminal.name} · {boot.location.name}
           </div>
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+        <div className="ml-auto flex flex-wrap items-center gap-2.5 text-sm">
           <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1">
             <span className={`h-2 w-2 rounded-full ${online ? "bg-emerald-500" : "bg-gold"}`} />
             {online ? "Online" : "Offline: sales saved on this till"}
@@ -261,7 +261,7 @@ export function PosApp() {
           )}
           {stale && <span className="rounded-full bg-cream px-3 py-1 text-xs">prices from {new Date(boot.generatedAt).toLocaleString()}</span>}
           {boot.mpesa === "test" && <span className="rounded-full bg-fuchsia-600 px-3 py-1 text-xs font-semibold text-white">M-Pesa test mode</span>}
-          <span className="px-1 font-medium">{boot.user.name}</span>
+          <span className="border-l border-line pl-3 font-medium">{boot.user.name}</span>
           {boot.user.role !== "cashier" && (
             <a href="/admin" className="rounded border-2 border-charcoal px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] hover:bg-charcoal hover:text-white">
               Back office
@@ -287,66 +287,78 @@ export function PosApp() {
         </div>
       )}
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_400px]">
+      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
         <ProductPicker products={boot.products} onPick={(id) => setConfiguring(id)} onQuickAdd={addLine} />
 
         <aside className="flex min-h-0 flex-col border-l border-line bg-white">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="font-serif text-xl">Current sale</h2>
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h2 className="font-serif text-2xl leading-none">Current sale</h2>
+              {cart.length > 0 && <div className="mt-1 text-xs text-stone-500">{cart.length} item{cart.length === 1 ? "" : "s"}</div>}
+            </div>
             {cart.length > 0 && (
-              <button className="text-sm text-red-600" onClick={() => confirm("Clear this sale?") && setCart([])}>
+              <button className="text-xs font-semibold uppercase tracking-[0.06em] text-brand-600 hover:underline" onClick={() => confirm("Clear this sale?") && setCart([])}>
                 Clear
               </button>
             )}
           </div>
-          <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
-            {cart.length === 0 && <li className="p-6 text-center text-sm text-stone-500">Search or scan to add items</li>}
+          <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
+            {cart.length === 0 && (
+              <li className="flex flex-col items-center gap-2 px-6 py-16 text-center text-sm text-stone-500">
+                <span className="flex gap-1">
+                  <span className="h-3 w-6 rounded-sm bg-brand-600" />
+                  <span className="h-3 w-6 rounded-sm bg-gold" />
+                  <span className="h-3 w-6 rounded-sm bg-mblue" />
+                </span>
+                Pick a product or scan a barcode to start a sale
+              </li>
+            )}
             {cart.map((l) => (
-              <li key={l.key} className="flex gap-3 px-4 py-3">
+              <li key={l.key} className="flex gap-3 px-5 py-4">
                 {l.colour ? (
-                  <span className="mt-1 h-8 w-8 shrink-0 rounded border border-stone-300" style={{ background: l.colour.hex }} />
+                  <span className="mt-0.5 h-10 w-10 shrink-0 rounded-md border border-line" style={{ background: l.colour.hex }} />
                 ) : (
-                  <span className="mt-1 h-8 w-8 shrink-0" />
+                  <span className="mt-0.5 h-10 w-10 shrink-0 rounded-md bg-cream" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">{l.description}</div>
+                  <div className="text-sm font-medium leading-snug">{l.description}</div>
                   {l.colour && (
-                    <div className="text-xs text-stone-600">
-                      {l.colour.chart === "crown" ? "Crown" : l.colour.chart === "duracoat" ? "DuraCoat" : ""} {l.colour.code} {l.colour.name}
-                      {l.baseName && <> · {l.baseName} base</>}
+                    <div className="mt-0.5 text-xs text-stone-600">
+                      <span className="font-semibold text-charcoal">{l.colour.name}</span>
+                      {l.colour.chart && <span className="text-stone-500"> · {l.colour.chart === "crown" ? "Crown" : "DuraCoat"} {l.colour.code}</span>}
                       {l.baseConfirmed === false && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">confirm base</span>}
                     </div>
                   )}
-                  <div className="mt-1 flex items-center gap-2">
-                    <button className="h-7 w-7 rounded border" onClick={() => setCart((c) => c.flatMap((x) => (x.key === l.key ? (x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : []) : [x])))}>
+                  <div className="mt-2 flex items-center gap-2">
+                    <button className="h-9 w-9 rounded border border-line bg-white text-lg hover:border-charcoal" onClick={() => setCart((c) => c.flatMap((x) => (x.key === l.key ? (x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : []) : [x])))}>
                       −
                     </button>
                     <input
                       type="number"
                       step={l.allowFraction ? "0.5" : "1"}
-                      className="h-7 w-16 rounded border text-center text-sm"
+                      className="h-9 w-14 rounded border border-line text-center text-sm"
                       value={l.qty}
                       onChange={(e) => {
                         const q = Number(e.target.value);
                         if (q > 0) setCart((c) => c.map((x) => (x.key === l.key ? { ...x, qty: l.allowFraction ? q : Math.round(q) } : x)));
                       }}
                     />
-                    <button className="h-7 w-7 rounded border" onClick={() => setCart((c) => c.map((x) => (x.key === l.key ? { ...x, qty: x.qty + 1 } : x)))}>
+                    <button className="h-9 w-9 rounded border border-line bg-white text-lg hover:border-charcoal" onClick={() => setCart((c) => c.map((x) => (x.key === l.key ? { ...x, qty: x.qty + 1 } : x)))}>
                       +
                     </button>
                     <span className="text-xs text-stone-500">× {kes(l.unitPrice + l.tintFee)}</span>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-semibold">{kes(lineTotal(l))}</div>
-                  <button className="text-xs text-red-600" onClick={() => setCart((c) => c.filter((x) => x.key !== l.key))}>
+                  <div className="text-sm font-semibold whitespace-nowrap">{kes(lineTotal(l))}</div>
+                  <button className="mt-1 text-xs text-stone-400 hover:text-brand-600" onClick={() => setCart((c) => c.filter((x) => x.key !== l.key))}>
                     remove
                   </button>
                 </div>
               </li>
             ))}
           </ul>
-          <div className="space-y-2 border-t border-line bg-cream/60 px-4 py-3">
+          <div className="space-y-3 border-t border-line bg-cream/60 px-5 py-5">
             <div className="grid grid-cols-2 gap-2">
               <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Customer name (optional)" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
               <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Phone (optional)" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />

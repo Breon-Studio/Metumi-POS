@@ -46,7 +46,7 @@ export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) 
                     </div>
                     <div className="text-xs text-stone-500">
                       <span className="font-mono">{code}</span>
-                      {l.colourCode && <> · {CHART[l.colourChart ?? ""] ?? ""} {l.colourCode} {l.colourName}</>}
+                      {l.colourName && <> · <span className="font-medium text-charcoal">{l.colourName}</span>{l.colourCode && l.colourChart ? ` (${CHART[l.colourChart] ?? ""} ${l.colourCode})` : ""}</>}
                       {l.formula ? <> · formula {JSON.stringify(l.formula)}</> : null}
                     </div>
                   </td>

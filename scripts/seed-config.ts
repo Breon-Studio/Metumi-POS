@@ -54,7 +54,7 @@ export const TINT_SETUP: Record<string, TintSetup> = {
 
 /** Brand → colour chart and SKU code prefix. */
 export const BRANDS: Record<string, { display?: string; chart?: "crown" | "duracoat"; prefix: string }> = {
-  Basco: { display: "Basco / DuraCoat", chart: "duracoat", prefix: "DUR" },
+  Basco: { display: "DuraCoat", chart: "duracoat", prefix: "DUR" },
   Crown: { chart: "crown", prefix: "CRN" },
   Crystal: { prefix: "CRY" },
   General: { prefix: "GEN" },

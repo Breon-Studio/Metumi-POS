@@ -10,11 +10,11 @@ export default async function ProductsPage(props: PageProps<"/admin/products">) 
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const rows = (
     await db.execute(sql`
-      select p.id, p.web_id, p.name, b.name brand, c.name category, p.tint_mode, p.active, p.web_visible,
+      select p.id, p.web_id, p.name, coalesce(b.display_name, b.name) brand, c.name category, p.tint_mode, p.active, p.web_visible,
              (select string_agg(pb.name, ' / ' order by pb.tier) from product_bases pb where pb.product_id=p.id) bases,
              (select count(*)::int from skus k where k.product_id=p.id and k.active) skus
       from products p left join brands b on b.id=p.brand_id left join categories c on c.id=p.category_id
-      where ${q} = '' or p.name ilike ${"%" + q + "%"} or b.name ilike ${"%" + q + "%"}
+      where ${q} = '' or p.name ilike ${"%" + q + "%"} or b.name ilike ${"%" + q + "%"} or b.display_name ilike ${"%" + q + "%"}
       order by c.sort_order, p.name`)
   ).rows as Row[];
   return (

@@ -15,6 +15,13 @@
       "when": 1795792650662,
       "tag": "0001_terminal_device",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795806431151,
+      "tag": "0002_duracoat_display_name",
+      "breakpoints": true
     }
   ]
 }

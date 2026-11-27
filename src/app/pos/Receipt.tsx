@@ -34,7 +34,7 @@ export function Receipt({ sale, location, onClose }: { sale: CompletedSale; loca
               <div>{l.description}</div>
               {l.colour && (
                 <div>
-                  Colour: {CHART[l.colour.chart] ?? ""} {l.colour.code} {l.colour.name}
+                  Colour: {l.colour.name}{l.colour.chart ? ` (${CHART[l.colour.chart] ?? ""} ${l.colour.code})` : ""}
                 </div>
               )}
               <div className="flex justify-between">

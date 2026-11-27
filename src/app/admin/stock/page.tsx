@@ -14,7 +14,7 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
 
   const rows = (
     await db.execute(sql`
-      select k.id sku_id, k.code, p.name product, br.name brand, c.name category, k.label, b.name base,
+      select k.id sku_id, k.code, p.name product, coalesce(br.display_name, br.name) brand, c.name category, k.label, b.name base,
              coalesce(sum(l.qty),0)::float qty, k.reorder_level::float reorder_level, k.cost, k.price,
              pk.code parent
       from skus k join products p on p.id=k.product_id
@@ -24,8 +24,8 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
       left join stock_levels l on l.sku_id=k.id
       left join skus pk on pk.id=k.stock_from_sku_id
       where k.active and p.active
-        and (${q} = '' or p.name ilike ${like} or k.code ilike ${like} or br.name ilike ${like} or coalesce(k.barcode,'') = ${q})
-      group by k.id, p.name, br.name, c.name, b.name, pk.code, c.sort_order
+        and (${q} = '' or p.name ilike ${like} or k.code ilike ${like} or br.name ilike ${like} or br.display_name ilike ${like} or coalesce(k.barcode,'') = ${q})
+      group by k.id, p.name, br.name, br.display_name, c.name, b.name, pk.code, c.sort_order
       having ${filter} <> 'low' or coalesce(sum(l.qty),0) <= k.reorder_level or coalesce(sum(l.qty),0) < 0
       order by c.sort_order, p.name, b.name nulls first, k.sort_order
       limit 600`)
