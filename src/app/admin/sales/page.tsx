@@ -28,16 +28,16 @@ export default async function SalesPage(props: PageProps<"/admin/sales">) {
 
   return (
     <>
-      <PageHeader title="Sales" sub={`${live.length} sales · ${kes(total)}`} />
+      <PageHeader eyebrow="Till & web" title="Sales" sub={`${live.length} sales · ${kes(total)}`} />
       <form className="mb-4 flex flex-wrap gap-2">
         <input type="date" name="from" defaultValue={from} className={input} />
         <input type="date" name="to" defaultValue={to} className={input} />
         <input name="q" defaultValue={q} placeholder="Receipt no., customer or phone" className={`${input} flex-1`} />
         <button className={btnGhost}>Show</button>
       </form>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
         <table className="w-full">
-          <thead className="bg-stone-50"><tr><th className={th}>Receipt</th><th className={th}>When</th><th className={th}>Status</th><th className={th}>Paid by</th><th className={th}>Cashier / customer</th><th className={`${th} text-right`}>Total</th></tr></thead>
+          <thead className="border-b border-line bg-cream"><tr><th className={th}>Receipt</th><th className={th}>When</th><th className={th}>Status</th><th className={th}>Paid by</th><th className={th}>Cashier / customer</th><th className={`${th} text-right`}>Total</th></tr></thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">

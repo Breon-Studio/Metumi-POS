@@ -11,10 +11,10 @@ export function Receipt({ sale, location, onClose }: { sale: CompletedSale; loca
   const change = Math.max(0, tendered - sale.total);
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl">
+      <div className="w-full max-w-sm rounded-lg bg-white shadow-xl">
         <div className="space-y-1 p-5 text-center">
           <div className="text-sm text-stone-500">{sale.synced ? "Sale saved" : "Sale saved on this till: will sync when back online"}</div>
-          <div className="text-3xl font-bold">{change > 0 ? `Change ${kes(change)}` : kes(sale.total)}</div>
+          <div className="font-serif text-4xl">{change > 0 ? `Change ${kes(change)}` : kes(sale.total)}</div>
         </div>
 
         <div className="print-area mx-5 max-h-[50vh] overflow-y-auto rounded border border-dashed p-3 font-mono text-[11px] leading-snug">
@@ -75,10 +75,10 @@ export function Receipt({ sale, location, onClose }: { sale: CompletedSale; loca
         </div>
 
         <div className="grid grid-cols-2 gap-2 p-5">
-          <button onClick={() => window.print()} className="rounded-lg border-2 border-brand-600 py-3 font-semibold text-brand-700">
+          <button onClick={() => window.print()} className="rounded border-2 border-charcoal py-3 text-sm font-semibold uppercase tracking-[0.08em] text-charcoal hover:bg-charcoal hover:text-white">
             Print
           </button>
-          <button autoFocus onClick={onClose} className="rounded-lg bg-brand-600 py-3 font-semibold text-white">
+          <button autoFocus onClick={onClose} className="rounded bg-brand-600 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700">
             New sale
           </button>
         </div>

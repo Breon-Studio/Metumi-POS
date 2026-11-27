@@ -22,7 +22,7 @@ export default async function ProductPage(props: PageProps<"/admin/products/[id]
 
   return (
     <>
-      <PageHeader title={product.name} sub={<Link href="/admin/products" className="underline">All products</Link>} />
+      <PageHeader eyebrow="Catalogue" title={product.name} sub={<Link href="/admin/products" className="underline">All products</Link>} />
       <div className="space-y-4">
         <Card title="Details"><ProductForm product={product} action={updateProduct} /></Card>
 

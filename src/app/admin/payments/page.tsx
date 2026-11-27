@@ -26,7 +26,7 @@ export default async function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title="M-Pesa check" sub="Match codes typed at the till against what Safaricom reports." />
+      <PageHeader eyebrow="Payments" title="M-Pesa check" sub="Match codes typed at the till against what Safaricom reports." />
       <Card title={`Codes typed at the till, not yet matched (${pending.length})`}>
         <p className="mb-3 text-sm text-stone-600">These confirm automatically once the till&apos;s C2B notifications are switched on. Until then, check each code in the M-Pesa business portal or statement, then confirm it here.</p>
         <table className="w-full">

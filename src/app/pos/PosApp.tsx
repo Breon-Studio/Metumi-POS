@@ -10,6 +10,7 @@ import { ConfigureDialog } from "./ConfigureDialog";
 import { PayDialog } from "./PayDialog";
 import { Receipt } from "./Receipt";
 import { kes } from "@/lib/units";
+import { Logo } from "@/components/Logo";
 
 type AuthState = "loading" | "login" | "ready";
 
@@ -240,31 +241,36 @@ export function PosApp() {
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex items-center gap-3 bg-brand-700 px-4 py-2 text-white">
-        <span className="font-semibold">Metumi POS</span>
-        <span className="text-sm text-brand-100">
-          {boot.terminal.name} · {boot.location.name}
-        </span>
-        <span className="ml-auto flex items-center gap-2 text-sm">
-          <span className={`h-2.5 w-2.5 rounded-full ${online ? "bg-emerald-400" : "bg-amber-400"}`} />
-          {online ? "Online" : "Offline: sales are saved on this till"}
-        </span>
-        {pending.length > 0 && (
-          <button onClick={sync} className="rounded bg-amber-500 px-2 py-1 text-xs font-semibold text-stone-900">
-            {pending.length} to sync
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-2.5">
+        <Logo className="h-10" />
+        <div className="leading-tight">
+          <div className="eyebrow">Point of sale</div>
+          <div className="text-sm text-stone-600">
+            {boot.terminal.name} · {boot.location.name}
+          </div>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+          <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1">
+            <span className={`h-2 w-2 rounded-full ${online ? "bg-emerald-500" : "bg-gold"}`} />
+            {online ? "Online" : "Offline: sales saved on this till"}
+          </span>
+          {pending.length > 0 && (
+            <button onClick={sync} className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-charcoal">
+              {pending.length} to sync
+            </button>
+          )}
+          {stale && <span className="rounded-full bg-cream px-3 py-1 text-xs">prices from {new Date(boot.generatedAt).toLocaleString()}</span>}
+          {boot.mpesa === "test" && <span className="rounded-full bg-fuchsia-600 px-3 py-1 text-xs font-semibold text-white">M-Pesa test mode</span>}
+          <span className="px-1 font-medium">{boot.user.name}</span>
+          {boot.user.role !== "cashier" && (
+            <a href="/admin" className="rounded border-2 border-charcoal px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] hover:bg-charcoal hover:text-white">
+              Back office
+            </a>
+          )}
+          <button onClick={logout} className="rounded border-2 border-brand-600 bg-brand-600 px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-brand-700">
+            Lock
           </button>
-        )}
-        {stale && <span className="rounded bg-white/15 px-2 py-1 text-xs">prices from {new Date(boot.generatedAt).toLocaleString()}</span>}
-        {boot.mpesa === "test" && <span className="rounded bg-fuchsia-500 px-2 py-1 text-xs font-semibold">M-PESA TEST MODE</span>}
-        <span className="text-sm">{boot.user.name}</span>
-        {boot.user.role !== "cashier" && (
-          <a href="/admin" className="rounded bg-white/15 px-2 py-1 text-sm hover:bg-white/25">
-            Back office
-          </a>
-        )}
-        <button onClick={logout} className="rounded bg-white/15 px-2 py-1 text-sm hover:bg-white/25">
-          Lock
-        </button>
+        </div>
       </header>
 
       {failed.length > 0 && (
@@ -281,12 +287,12 @@ export function PosApp() {
         </div>
       )}
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr_400px]">
+      <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_400px]">
         <ProductPicker products={boot.products} onPick={(id) => setConfiguring(id)} onQuickAdd={addLine} />
 
-        <aside className="flex min-h-0 flex-col border-l border-stone-200 bg-white">
-          <div className="flex items-center justify-between border-b px-4 py-3">
-            <h2 className="font-semibold">Current sale</h2>
+        <aside className="flex min-h-0 flex-col border-l border-line bg-white">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <h2 className="font-serif text-xl">Current sale</h2>
             {cart.length > 0 && (
               <button className="text-sm text-red-600" onClick={() => confirm("Clear this sale?") && setCart([])}>
                 Clear
@@ -340,10 +346,10 @@ export function PosApp() {
               </li>
             ))}
           </ul>
-          <div className="space-y-2 border-t px-4 py-3">
+          <div className="space-y-2 border-t border-line bg-cream/60 px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
-              <input className="rounded border px-2 py-1.5 text-sm" placeholder="Customer name (optional)" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
-              <input className="rounded border px-2 py-1.5 text-sm" placeholder="Phone (optional)" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
+              <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Customer name (optional)" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
+              <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Phone (optional)" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
             </div>
             <div className="flex items-center justify-between text-sm">
               <span>Subtotal</span>
@@ -360,14 +366,14 @@ export function PosApp() {
                 onChange={(e) => setDiscount(Math.max(0, Math.min(subtotal, Math.round(Number(e.target.value) || 0))))}
               />
             </div>
-            <div className="flex items-center justify-between text-xl font-bold">
-              <span>Total</span>
-              <span>{kes(total)}</span>
+            <div className="flex items-baseline justify-between border-t border-line pt-2">
+              <span className="text-[0.68rem] font-bold uppercase tracking-[0.15em] text-stone-500">Total</span>
+              <span className="font-serif text-3xl">{kes(total)}</span>
             </div>
             <button
               disabled={!cart.length}
               onClick={() => setPaying(true)}
-              className="w-full rounded-lg bg-brand-600 py-4 text-lg font-semibold text-white hover:bg-brand-700 disabled:opacity-40"
+              className="w-full rounded bg-brand-600 py-4 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-700 disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none"
             >
               Take payment
             </button>

@@ -10,7 +10,7 @@ export default async function UsersPage() {
   const isAdmin = me.role === "admin";
   return (
     <>
-      <PageHeader title="Users" sub="Cashiers sign in on the till with a PIN. Managers and admins use a password for the back office." />
+      <PageHeader eyebrow="Settings" title="Users" sub="Cashiers sign in on the till with a PIN. Managers and admins use a password for the back office." />
       <Card>
         <table className="w-full">
           <thead><tr><th className={th}>Name</th><th className={th}>Username</th><th className={th} colSpan={2}>Role · access</th></tr></thead>

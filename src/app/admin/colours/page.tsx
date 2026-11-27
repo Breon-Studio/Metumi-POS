@@ -25,7 +25,7 @@ export default async function ColoursPage(props: PageProps<"/admin/colours">) {
 
   return (
     <>
-      <PageHeader title="Tint formulas" sub={`${counts.colours} chart colours · ${counts.chart_rules} with a base set · ${counts.product_rules} product-specific rules`} />
+      <PageHeader eyebrow="Crown & DuraCoat charts" title="Tint formulas" sub={`${counts.colours} chart colours · ${counts.chart_rules} with a base set · ${counts.product_rules} product-specific rules`} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Import from the tinting machine">
           <p className="mb-3 text-sm text-stone-600">

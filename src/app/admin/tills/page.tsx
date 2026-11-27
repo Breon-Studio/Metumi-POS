@@ -13,7 +13,7 @@ export default async function TillsPage() {
   ]);
   return (
     <>
-      <PageHeader title="Tills" sub="Each till numbers its own receipts and can keep selling offline. Cashier PINs only work on registered tills." />
+      <PageHeader eyebrow="Settings" title="Tills" sub="Each till numbers its own receipts and can keep selling offline. Cashier PINs only work on registered tills." />
       <Card>
         <table className="w-full">
           <thead><tr><th className={th}>Till</th><th className={th}>Location</th><th className={th}>Device</th><th className={th}>Last sale synced</th><th /></tr></thead>

@@ -39,7 +39,7 @@ export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">)
 
   return (
     <>
-      <PageHeader
+      <PageHeader eyebrow="Stock item"
         title={`${sku.product} · ${sku.sku.label}${sku.base ? ` · ${sku.base}` : ""}`}
         sub={<>SKU <span className="font-mono">{sku.sku.code}</span> · price {kes(sku.sku.price)}{sku.sku.cost != null && <> · cost {kes(sku.sku.cost)}</>} · <Link className="underline" href={`/admin/products/${sku.productId}`}>edit product</Link></>}
       />

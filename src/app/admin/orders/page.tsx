@@ -19,14 +19,14 @@ export default async function OrdersPage(props: PageProps<"/admin/orders">) {
   ).rows as Row[];
   return (
     <>
-      <PageHeader
+      <PageHeader eyebrow="metumipaints.com"
         title="Web orders"
         sub="Orders placed on metumipaints.com. Stock is reserved as soon as an order arrives."
         actions={<Link href={show === "all" ? "/admin/orders" : "/admin/orders?show=all"} className="text-sm underline">{show === "all" ? "Show active only" : "Show all"}</Link>}
       />
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
         <table className="w-full">
-          <thead className="bg-stone-50"><tr><th className={th}>Order</th><th className={th}>Placed</th><th className={th}>Customer</th><th className={th}>Status</th><th className={`${th} text-right`}>Items</th><th className={`${th} text-right`}>Total</th><th className={`${th} text-right`}>Paid</th></tr></thead>
+          <thead className="border-b border-line bg-cream"><tr><th className={th}>Order</th><th className={th}>Placed</th><th className={th}>Customer</th><th className={th}>Status</th><th className={`${th} text-right`}>Items</th><th className={`${th} text-right`}>Total</th><th className={`${th} text-right`}>Paid</th></tr></thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">

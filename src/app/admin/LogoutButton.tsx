@@ -6,7 +6,7 @@ export function LogoutButton() {
   const router = useRouter();
   return (
     <button
-      className="mt-2 block underline"
+      className="mt-2 block text-brand-600 hover:underline"
       onClick={async () => {
         await fetch("/api/auth/logout", { method: "POST" });
         router.push("/login");

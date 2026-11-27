@@ -10,7 +10,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" sub="Today at Metumi Paints Centre" />
+      <PageHeader eyebrow="Thindigua · Kiambu Road" title="Dashboard" sub="Today at Metumi Paints Centre" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Till sales today" value={kes(t.sales.total)} sub={`${t.sales.n} receipts`} />
         <Stat label="Open web orders" value={<Link href="/admin/orders" className="hover:underline">{t.openOrders}</Link>} />

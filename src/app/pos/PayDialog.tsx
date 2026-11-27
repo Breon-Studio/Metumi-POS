@@ -47,11 +47,11 @@ export function PayDialog({
 
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4">
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl">
+      <div className="w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl">
         <div className="flex items-center justify-between border-b px-5 py-4">
           <div>
-            <div className="text-sm text-stone-500">Amount due</div>
-            <div className="text-3xl font-bold">{kes(due)}</div>
+            <div className="eyebrow">Amount due</div>
+            <div className="mt-1 font-serif text-4xl">{kes(due)}</div>
           </div>
           <button disabled={busy || payments.some((p) => p.method === "mpesa_stk")} onClick={onClose} className="text-sm text-stone-500 hover:text-stone-800 disabled:opacity-30">
             Back to sale
@@ -59,7 +59,7 @@ export function PayDialog({
         </div>
 
         {payments.length > 0 && (
-          <ul className="border-b bg-stone-50 px-5 py-2 text-sm">
+          <ul className="border-b border-line bg-cream px-5 py-2 text-sm">
             {payments.map((p, i) => (
               <li key={i} className="flex justify-between">
                 <span>{label(p)}</span>
@@ -75,7 +75,7 @@ export function PayDialog({
           <>
             <div className="flex border-b">
               {(["cash", "mpesa", "card"] as Tab[]).map((t) => (
-                <button key={t} onClick={() => setTab(t)} className={`flex-1 py-3 font-medium ${tab === t ? "border-b-2 border-brand-600 text-brand-700" : "text-stone-500"}`}>
+                <button key={t} onClick={() => setTab(t)} className={`flex-1 py-3 font-medium ${tab === t ? "border-b-2 border-brand-600 text-brand-600" : "text-stone-500"}`}>
                   {t === "cash" ? "Cash" : t === "mpesa" ? "M-Pesa" : "Card"}
                 </button>
               ))}
@@ -106,7 +106,7 @@ function CashTab({ due, onPay }: { due: number; onPay: (p: Payment) => void }) {
     <div className="space-y-4">
       <div className="grid grid-cols-4 gap-2">
         {quick.map((q) => (
-          <button key={q} onClick={() => setGiven(q)} className="rounded-lg bg-stone-100 py-2 text-sm font-medium hover:bg-stone-200">
+          <button key={q} onClick={() => setGiven(q)} className="rounded border border-line bg-cream py-2 text-sm font-semibold hover:border-brand-600 hover:text-brand-600">
             {q.toLocaleString()}
           </button>
         ))}
@@ -117,10 +117,10 @@ function CashTab({ due, onPay }: { due: number; onPay: (p: Payment) => void }) {
         <span className="font-bold">{g >= due ? kes(g - due) : "—"}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <button disabled={g <= 0 || g >= due} onClick={() => onPay({ method: "cash", amount: g, tendered: g })} className="rounded-lg border-2 border-brand-600 py-3 font-semibold text-brand-700 disabled:opacity-30">
+        <button disabled={g <= 0 || g >= due} onClick={() => onPay({ method: "cash", amount: g, tendered: g })} className="rounded border-2 border-charcoal py-3 text-sm font-semibold uppercase tracking-[0.08em] text-charcoal hover:bg-charcoal hover:text-white disabled:opacity-30">
           Part pay {g > 0 && g < due ? kes(g) : ""}
         </button>
-        <button disabled={g < due} onClick={() => onPay({ method: "cash", amount: due, tendered: g })} className="rounded-lg bg-brand-600 py-3 font-semibold text-white disabled:opacity-30">
+        <button disabled={g < due} onClick={() => onPay({ method: "cash", amount: due, tendered: g })} className="rounded bg-brand-600 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700 disabled:opacity-30">
           Complete sale
         </button>
       </div>
@@ -136,7 +136,7 @@ function CardTab({ due, onPay }: { due: number; onPay: (p: Payment) => void }) {
       <p className="text-sm text-stone-600">Run the card on the card machine, then enter the approval code from its slip.</p>
       <input type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-full rounded-lg border-2 px-4 py-2 text-xl" />
       <input autoFocus value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Approval / auth code" className="w-full rounded-lg border-2 px-4 py-2" />
-      <button disabled={!ref.trim() || amount <= 0 || amount > due} onClick={() => onPay({ method: "card", amount, reference: ref.trim() })} className="w-full rounded-lg bg-brand-600 py-3 font-semibold text-white disabled:opacity-30">
+      <button disabled={!ref.trim() || amount <= 0 || amount > due} onClick={() => onPay({ method: "card", amount, reference: ref.trim() })} className="w-full rounded bg-brand-600 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700 disabled:opacity-30">
         Card approved: record {kes(amount)}
       </button>
     </div>
@@ -223,7 +223,7 @@ function MpesaTab({
               <div className="text-xs">This completes by itself when payment is confirmed.</div>
             </div>
           ) : (
-            <button disabled={!phone.trim() || amount <= 0 || amount > due} onClick={send} className="w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white disabled:opacity-30">
+            <button disabled={!phone.trim() || amount <= 0 || amount > due} onClick={send} className="w-full rounded bg-emerald-600 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-emerald-700 disabled:opacity-30">
               Send M-Pesa request for {kes(amount)}
             </button>
           )}
@@ -234,7 +234,7 @@ function MpesaTab({
         <>
           <input autoFocus value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="M-Pesa code, e.g. SKL3ABCD12" className="w-full rounded-lg border-2 px-4 py-2 font-mono tracking-wider" />
           <p className="text-xs text-stone-500">Check the amount on the customer&apos;s SMS. Codes are matched against Safaricom&apos;s till notifications for reconciliation.</p>
-          <button disabled={!/^[A-Z0-9]{8,12}$/.test(code) || amount <= 0 || amount > due} onClick={() => onPay({ method: "mpesa_manual", amount, reference: code })} className="w-full rounded-lg bg-emerald-600 py-3 font-semibold text-white disabled:opacity-30">
+          <button disabled={!/^[A-Z0-9]{8,12}$/.test(code) || amount <= 0 || amount > due} onClick={() => onPay({ method: "mpesa_manual", amount, reference: code })} className="w-full rounded bg-emerald-600 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-emerald-700 disabled:opacity-30">
             Record M-Pesa {kes(amount)}
           </button>
         </>

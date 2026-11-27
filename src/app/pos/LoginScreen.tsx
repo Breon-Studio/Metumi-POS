@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/Logo";
 
 type Till = { terminal: { code: string; name: string } | null; users: { username: string; name: string }[] };
 
@@ -42,14 +43,16 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
 
   if (!till.terminal) {
     return (
-      <div className="grid h-screen place-items-center p-6">
-        <div className="max-w-md rounded-xl bg-white p-8 shadow">
-          <h1 className="text-xl font-semibold">This device is not a till yet</h1>
+      <div className="grid h-screen place-items-center bg-cream p-6">
+        <div className="max-w-md rounded-lg border border-line bg-white p-8 shadow-lift">
+          <Logo className="mb-6 h-12" />
+          <div className="eyebrow mb-2">Point of sale</div>
+          <h1 className="font-serif text-2xl">This device is not a till yet</h1>
           <p className="mt-2 text-sm text-stone-600">
             A manager needs to register it once: sign in to the back office on this device, open <b>Tills</b> and choose
             <b> Use this device</b>.
           </p>
-          <a href="/login?next=/admin/tills" className="mt-6 inline-block rounded bg-brand-600 px-4 py-2 font-medium text-white">
+          <a href="/login?next=/admin/tills" className="mt-6 inline-block rounded bg-brand-600 px-5 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700">
             Manager sign in
           </a>
         </div>
@@ -58,16 +61,17 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
   }
 
   return (
-    <div className="grid h-screen place-items-center bg-brand-700 p-6">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <div className="text-center">
-          <div className="text-sm text-stone-500">{till.terminal.name}</div>
-          <h1 className="text-xl font-semibold">{who ? till.users.find((u) => u.username === who)?.name : "Who's selling?"}</h1>
+    <div className="grid h-screen place-items-center bg-cream p-6">
+      <div className="w-full max-w-sm rounded-lg border border-line bg-white p-7 shadow-lift">
+        <div className="flex flex-col items-center text-center">
+          <Logo className="mb-5 h-12" />
+          <div className="eyebrow mb-1">{till.terminal.name}</div>
+          <h1 className="font-serif text-2xl">{who ? till.users.find((u) => u.username === who)?.name : "Who's selling?"}</h1>
         </div>
         {!who ? (
           <div className="mt-6 grid grid-cols-2 gap-3">
             {till.users.map((u) => (
-              <button key={u.username} onClick={() => setWho(u.username)} className="rounded-lg border-2 border-stone-200 px-3 py-4 font-medium hover:border-brand-500">
+              <button key={u.username} onClick={() => setWho(u.username)} className="rounded border-2 border-line px-3 py-4 font-medium hover:border-brand-600 hover:text-brand-600">
                 {u.name}
               </button>
             ))}
@@ -82,17 +86,17 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
             {error && <p className="mt-3 text-center text-sm text-red-600">{error}</p>}
             <div className="mt-6 grid grid-cols-3 gap-3">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-                <button key={d} onClick={() => press(d)} className="rounded-lg bg-stone-100 py-4 text-xl font-semibold hover:bg-stone-200">
+                <button key={d} onClick={() => press(d)} className="rounded bg-cream py-4 text-xl font-semibold hover:bg-line">
                   {d}
                 </button>
               ))}
               <button onClick={() => { setWho(null); setPin(""); setError(null); }} className="rounded-lg py-4 text-sm text-stone-500">
                 Back
               </button>
-              <button onClick={() => press("0")} className="rounded-lg bg-stone-100 py-4 text-xl font-semibold hover:bg-stone-200">
+              <button onClick={() => press("0")} className="rounded bg-cream py-4 text-xl font-semibold hover:bg-line">
                 0
               </button>
-              <button disabled={pin.length < 4 || busy} onClick={() => submit(pin)} className="rounded-lg bg-brand-600 py-4 font-semibold text-white disabled:opacity-40">
+              <button disabled={pin.length < 4 || busy} onClick={() => submit(pin)} className="rounded bg-brand-600 py-4 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700 disabled:opacity-40">
                 {busy ? "…" : "Enter"}
               </button>
             </div>

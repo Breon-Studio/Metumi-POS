@@ -26,7 +26,7 @@ export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) 
 
   return (
     <>
-      <PageHeader
+      <PageHeader eyebrow="Sale"
         title={`${isWeb ? "Web order" : "Receipt"} ${sale.number}`}
         sub={<>{sale.soldAt.toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })} · {row.location}{row.till && ` · ${row.till}`}{row.cashier && ` · ${row.cashier}`} · <StatusPill status={sale.status} /></>}
       />

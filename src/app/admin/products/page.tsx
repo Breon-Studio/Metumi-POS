@@ -19,11 +19,11 @@ export default async function ProductsPage(props: PageProps<"/admin/products">) 
   ).rows as Row[];
   return (
     <>
-      <PageHeader title="Products" sub="Sizes, tint bases, prices and barcodes" actions={<LinkBtn href="/admin/products/new">New product</LinkBtn>} />
+      <PageHeader eyebrow="Catalogue" title="Products" sub="Sizes, tint bases, prices and barcodes" actions={<LinkBtn href="/admin/products/new">New product</LinkBtn>} />
       <form className="mb-4 flex gap-2"><input name="q" defaultValue={q} placeholder="Search" className={`${input} flex-1`} /><button className={btnGhost}>Search</button></form>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
         <table className="w-full">
-          <thead className="bg-stone-50"><tr><th className={th}>Product</th><th className={th}>Category</th><th className={th}>Colour</th><th className={`${th} text-right`}>SKUs</th><th className={th}>Web</th></tr></thead>
+          <thead className="border-b border-line bg-cream"><tr><th className={th}>Product</th><th className={th}>Category</th><th className={th}>Colour</th><th className={`${th} text-right`}>SKUs</th><th className={th}>Web</th></tr></thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id} className={`hover:bg-stone-50 ${r.active ? "" : "opacity-50"}`}>

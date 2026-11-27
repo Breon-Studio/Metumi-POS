@@ -15,7 +15,7 @@ export default async function ReceivePage() {
   ).rows as { id: number; code: string; barcode: string | null; label: string; cost: number | null }[];
   return (
     <>
-      <PageHeader title="Receive delivery" sub="Add what arrived from the supplier. Stock goes up as soon as you save." />
+      <PageHeader eyebrow="Inventory" title="Receive delivery" sub="Add what arrived from the supplier. Stock goes up as soon as you save." />
       <ReceiveForm locations={locations} suppliers={suppliers.map((x) => x.name)} skus={skus} />
     </>
   );

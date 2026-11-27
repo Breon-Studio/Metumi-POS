@@ -83,11 +83,11 @@ export function ConfigureDialog({
 
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4" onClick={onClose}>
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between border-b px-5 py-4">
           <div>
-            <div className="text-xs uppercase tracking-wide text-stone-500">{p.brandDisplay ?? p.brand} · {p.category}</div>
-            <h2 className="text-lg font-semibold">{p.name}</h2>
+            <div className="eyebrow">{p.brandDisplay ?? p.brand} · {p.category}</div>
+            <h2 className="mt-1 font-serif text-2xl">{p.name}</h2>
           </div>
           <button onClick={onClose} className="text-2xl leading-none text-stone-400 hover:text-stone-700" aria-label="Close">×</button>
         </div>
@@ -95,7 +95,7 @@ export function ConfigureDialog({
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
           {/* size */}
           <div>
-            <h3 className="mb-2 text-sm font-medium text-stone-600">Size</h3>
+            <h3 className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.15em] text-stone-500">Size</h3>
             <div className="flex flex-wrap gap-2">
               {labels.map((l) => {
                 const k = skuFor(l);
@@ -151,7 +151,7 @@ export function ConfigureDialog({
                   </div>
 
                   {colour && resolution && (
-                    <div className="flex items-center gap-4 rounded-xl bg-stone-50 p-3">
+                    <div className="flex items-center gap-4 rounded-lg border border-line bg-cream p-3">
                       <span className="h-14 w-14 shrink-0 rounded-lg border" style={{ background: colour.hex }} />
                       <div className="flex-1 text-sm">
                         <div className="font-semibold">{CHART_LABEL[colour.chart]} {colour.code} · {colour.name}</div>
@@ -184,7 +184,7 @@ export function ConfigureDialog({
 
           {p.tintMode === "fixed" && p.fixedColours?.length ? (
             <div>
-              <h3 className="mb-2 text-sm font-medium text-stone-600">Colour</h3>
+              <h3 className="mb-2 text-[0.68rem] font-bold uppercase tracking-[0.15em] text-stone-500">Colour</h3>
               <div className="flex flex-wrap gap-2">
                 {p.fixedColours.map((c) => (
                   <button key={c.name} onClick={() => setFixed(c)} className={`flex items-center gap-2 rounded-lg border-2 px-3 py-2 ${fixed?.name === c.name ? "border-brand-600" : "border-stone-200"}`}>
@@ -196,7 +196,7 @@ export function ConfigureDialog({
           ) : null}
         </div>
 
-        <div className="flex items-center gap-3 border-t bg-stone-50 px-5 py-4">
+        <div className="flex items-center gap-3 border-t border-line bg-cream px-5 py-4">
           <div className="flex items-center gap-2">
             <button className="h-10 w-10 rounded border bg-white text-lg" onClick={() => setQty((q) => Math.max(sku?.allowFraction ? 0.5 : 1, q - 1))}>−</button>
             <input type="number" value={qty} onChange={(e) => setQty(Math.max(0, Number(e.target.value)))} className="h-10 w-16 rounded border text-center" />
@@ -204,9 +204,9 @@ export function ConfigureDialog({
           </div>
           <div className="ml-auto text-right">
             <div className="text-xs text-stone-500">{tinted && sku?.tintFee ? `incl. ${kes(sku.tintFee)} tinting` : ""}</div>
-            <div className="text-lg font-bold">{kes(unit * qty)}</div>
+            <div className="font-serif text-2xl">{kes(unit * qty)}</div>
           </div>
-          <button disabled={!ready || qty <= 0} onClick={add} className="rounded-lg bg-brand-600 px-6 py-3 font-semibold text-white disabled:opacity-40">
+          <button disabled={!ready || qty <= 0} onClick={add} className="rounded bg-brand-600 px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-brand-700 disabled:opacity-40">
             Add to sale
           </button>
         </div>

@@ -36,7 +36,7 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
 
   return (
     <>
-      <PageHeader
+      <PageHeader eyebrow="Inventory"
         title="Stock"
         sub={`${rows.length} SKUs shown · ${counted} with stock recorded · value at cost ${kes(value)}`}
         actions={<><LinkBtn href="/admin/stock/receive">Receive delivery</LinkBtn><a href="/api/admin/export/stock" className={btnGhost}>Export CSV</a></>}
@@ -50,9 +50,9 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
         </select>
         <button className={btnGhost}>Filter</button>
       </form>
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
         <table className="w-full">
-          <thead className="bg-stone-50">
+          <thead className="border-b border-line bg-cream">
             <tr>
               <th className={th}>Product</th><th className={th}>Base</th><th className={th}>Size</th><th className={th}>SKU</th>
               <th className={`${th} text-right`}>On hand</th><th className={`${th} text-right`}>Reorder at</th><th className={`${th} text-right`}>Price</th>

@@ -1,12 +1,50 @@
 @import "tailwindcss";
 
+/* Design tokens taken from metumipaints.com (css/base.css) so the system matches the website. */
 @theme {
-  --color-brand-50: #eef7f6;
-  --color-brand-100: #d5ecea;
-  --color-brand-500: #1f7a78;
-  --color-brand-600: #17605f;
-  --color-brand-700: #0f3d3e;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* "brand" = Metumi red: primary actions, selection, active states */
+  --color-brand-50: #fdeced;
+  --color-brand-100: #fbd3d6;
+  --color-brand-500: #ff4d5a;
+  --color-brand-600: #e30613;
+  --color-brand-700: #b8050f;
+
+  --color-gold: #fdb913;
+  --color-gold-dark: #d49a0e;
+  --color-mblue: #0072bc;
+  --color-mblue-dark: #005a96;
+  --color-cream: #f8f8f6;
+  --color-line: #e8e9ea;
+  --color-charcoal: #1a1a1a;
+
+  --font-sans: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-lift: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.05);
+}
+
+body { -webkit-font-smoothing: antialiased; }
+
+/* Small red uppercase label with a leading rule, as used above headings on the site */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+.eyebrow::before { content: ""; width: 1.4rem; height: 1.5px; background: currentColor; }
+
+/* Nav link with the site's red underline on the active item */
+.navlink { position: relative; color: #444; font-weight: 500; }
+.navlink:hover { color: var(--color-brand-600); }
+.navlink[aria-current="page"] { color: var(--color-brand-600); }
+.navlink[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--color-brand-600);
 }
 
 /* hide number spinners on the till */

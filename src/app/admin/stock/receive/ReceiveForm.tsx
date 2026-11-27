@@ -33,7 +33,7 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 rounded-xl border bg-white p-4 sm:grid-cols-3">
+      <div className="grid gap-2 rounded-lg border border-line bg-white shadow-card p-4 sm:grid-cols-3">
         <select value={locationId} onChange={(e) => setLocationId(Number(e.target.value))} className={input}>
           {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
         </select>
@@ -42,7 +42,7 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
         <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Invoice / delivery note no." className={input} />
       </div>
 
-      <div className="relative rounded-xl border bg-white p-4">
+      <div className="relative rounded-lg border border-line bg-white shadow-card p-4">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
