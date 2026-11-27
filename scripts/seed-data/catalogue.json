@@ -1,0 +1,2656 @@
+{
+ "categories": [
+  "Accessories & Tools",
+  "Adhesives & Grouts",
+  "Exterior Paint",
+  "Fillers & Skimcoats",
+  "Gloss & Enamel",
+  "Interior Emulsion",
+  "Primers, Sealers & Undercoats",
+  "Specialty & Decorative",
+  "Thinners & Solvents",
+  "Waterproofing",
+  "Wood Finishes & Varnishes"
+ ],
+ "brands": [
+  "Basco",
+  "Crown",
+  "Crystal",
+  "General",
+  "Gokul",
+  "Hermosa Paints",
+  "Licon",
+  "Other",
+  "Plascon",
+  "Seweco",
+  "Solai"
+ ],
+ "products": [
+  {
+   "id": "p0",
+   "name": "DuraCoat Vinyl Silk",
+   "brand": "Basco",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p0.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 13800
+    },
+    {
+     "size": "4L",
+     "price": 2900
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 13800
+  },
+  {
+   "id": "p1",
+   "name": "DuraCoat Superfast",
+   "brand": "Basco",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p1.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 4300
+    },
+    {
+     "size": "4L",
+     "price": 1100
+    },
+    {
+     "size": "1L",
+     "price": 600
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 4300
+  },
+  {
+   "id": "p10",
+   "name": "Crown Ultraguard Silicone",
+   "brand": "Crown",
+   "category": "Exterior Paint",
+   "description": "",
+   "image": "/assets/images/products/p10.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 16800
+    },
+    {
+     "size": "4L",
+     "price": 3500
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 16800
+  },
+  {
+   "id": "p102",
+   "name": "Standard Brush",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p102.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1\"",
+     "price": 50
+    },
+    {
+     "size": "2\"",
+     "price": 100
+    },
+    {
+     "size": "3\"",
+     "price": 100
+    },
+    {
+     "size": "4\"",
+     "price": 150
+    },
+    {
+     "size": "6\"",
+     "price": 300
+    }
+   ],
+   "minPrice": 50,
+   "maxPrice": 300
+  },
+  {
+   "id": "p107",
+   "name": "Premium Brush",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p107.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "2\"",
+     "price": 150
+    },
+    {
+     "size": "3\"",
+     "price": 200
+    },
+    {
+     "size": "4\"",
+     "price": 250
+    },
+    {
+     "size": "6\"",
+     "price": 350
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 350
+  },
+  {
+   "id": "p11",
+   "name": "Crown Silicon Water Repellent",
+   "brand": "Crown",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p11.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 3800
+    }
+   ],
+   "minPrice": 3800,
+   "maxPrice": 3800
+  },
+  {
+   "id": "p111",
+   "name": "Gypsum Screws",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p111.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "200pcs",
+     "price": 250
+    },
+    {
+     "size": "1000pcs",
+     "price": 750
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 750
+  },
+  {
+   "id": "p113",
+   "name": "MDF Screws 200pcs",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p113.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 250
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 250
+  },
+  {
+   "id": "p114",
+   "name": "Scrapper",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p114.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "2\"",
+     "price": 100
+    },
+    {
+     "size": "3\"",
+     "price": 100
+    },
+    {
+     "size": "4\"",
+     "price": 150
+    },
+    {
+     "size": "5\"",
+     "price": 200
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 200
+  },
+  {
+   "id": "p118",
+   "name": "Steel Nails",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p118.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1\"",
+     "price": 250
+    },
+    {
+     "size": "1.5\"",
+     "price": 250
+    },
+    {
+     "size": "2\"",
+     "price": 250
+    },
+    {
+     "size": "3\"",
+     "price": 250
+    },
+    {
+     "size": "4\"",
+     "price": 250
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 250
+  },
+  {
+   "id": "p12",
+   "name": "DuraCoat Super Gloss",
+   "brand": "Basco",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p12.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3200
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 3200
+  },
+  {
+   "id": "p123",
+   "name": "Trowel",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p123.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Plastic Trowel",
+     "price": 400
+    },
+    {
+     "size": "Steel Trowel",
+     "price": 400
+    },
+    {
+     "size": "Fibre Trowel",
+     "price": 400
+    }
+   ],
+   "minPrice": 400,
+   "maxPrice": 400
+  },
+  {
+   "id": "p127",
+   "name": "Contractor Roller",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p127.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4\"",
+     "price": 150
+    },
+    {
+     "size": "9\"",
+     "price": 300
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 300
+  },
+  {
+   "id": "p128",
+   "name": "Tape Measure",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p128.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "3M",
+     "price": 100
+    },
+    {
+     "size": "5M",
+     "price": 180
+    },
+    {
+     "size": "7.5M",
+     "price": 250
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 250
+  },
+  {
+   "id": "p13",
+   "name": "DuraCoat Aqua Gloss Enamel",
+   "brand": "Basco",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p13.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3300
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 3300
+  },
+  {
+   "id": "p131",
+   "name": "Polythene Paper",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p131.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Roll",
+     "price": 2500
+    },
+    {
+     "size": "Meter",
+     "price": 100
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 2500
+  },
+  {
+   "id": "p132",
+   "name": "Sand Paper",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p132.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Roll",
+     "price": 1600
+    },
+    {
+     "size": "ft",
+     "price": 30
+    }
+   ],
+   "minPrice": 30,
+   "maxPrice": 1600
+  },
+  {
+   "id": "p133",
+   "name": "Crown Damp Protek",
+   "brand": "Crown",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p133.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1kg",
+     "price": 1300
+    },
+    {
+     "size": "5kg",
+     "price": 4100
+    }
+   ],
+   "minPrice": 1300,
+   "maxPrice": 4100
+  },
+  {
+   "id": "p134",
+   "name": "Kalekim Tile Grout 3kg",
+   "brand": "Other",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p134.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "White",
+     "price": 350
+    },
+    {
+     "size": "Beige",
+     "price": 350
+    },
+    {
+     "size": "Grey",
+     "price": 350
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 350
+  },
+  {
+   "id": "p136",
+   "name": "Hermosa Super Covermatt",
+   "brand": "Hermosa Paints",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p136.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 4300
+    }
+   ],
+   "minPrice": 4300,
+   "maxPrice": 4300
+  },
+  {
+   "id": "p14",
+   "name": "DuraCoat Eggshell Enamel",
+   "brand": "Basco",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p14.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3600
+    },
+    {
+     "size": "1L",
+     "price": 1300
+    }
+   ],
+   "minPrice": 1300,
+   "maxPrice": 3600
+  },
+  {
+   "id": "p15",
+   "name": "Crown Supergloss",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p15.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3200
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 3200
+  },
+  {
+   "id": "p16",
+   "name": "Crown Vesta Gloss",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p16.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 600
+    },
+    {
+     "size": "4L",
+     "price": 1500
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 1500
+  },
+  {
+   "id": "p17",
+   "name": "Crown Aqua Glow",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p17.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1200
+    },
+    {
+     "size": "4L",
+     "price": 3500
+    }
+   ],
+   "minPrice": 1200,
+   "maxPrice": 3500
+  },
+  {
+   "id": "p18",
+   "name": "Crown Eggshell",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p18.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1300
+    },
+    {
+     "size": "4L",
+     "price": 3700
+    }
+   ],
+   "minPrice": 1300,
+   "maxPrice": 3700
+  },
+  {
+   "id": "p2",
+   "name": "DuraCoat Vinyl Matt Deluxe",
+   "brand": "Basco",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p2.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 13000
+    },
+    {
+     "size": "4L",
+     "price": 2800
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 13000
+  },
+  {
+   "id": "p20",
+   "name": "Crown PU Clear Varnish Matt Finish",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p20.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 800
+    },
+    {
+     "size": "1L",
+     "price": 3500
+    }
+   ],
+   "minPrice": 800,
+   "maxPrice": 3500
+  },
+  {
+   "id": "p21",
+   "name": "Crown Polyutherane Hi-gloss",
+   "brand": "Crown",
+   "category": "Gloss & Enamel",
+   "description": "",
+   "image": "/assets/images/products/p21.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3200
+    }
+   ],
+   "minPrice": 3200,
+   "maxPrice": 3200
+  },
+  {
+   "id": "p22",
+   "name": "WoodTech Multipurpose Clear Varnish",
+   "brand": "Basco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p22.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2700
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 2700
+  },
+  {
+   "id": "p23",
+   "name": "WoodTech NC Sanding Sealer",
+   "brand": "Basco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p23.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2600
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p24",
+   "name": "WoodTech Timberex",
+   "brand": "Basco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p24.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 3250
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 3250
+  },
+  {
+   "id": "p25",
+   "name": "WoodTech 2Pack Gloss Varnish",
+   "brand": "Basco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p25.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 6000
+    },
+    {
+     "size": "1L",
+     "price": 1900
+    }
+   ],
+   "minPrice": 1900,
+   "maxPrice": 6000
+  },
+  {
+   "id": "p26",
+   "name": "WoodTech 2Pack Matt Varnish",
+   "brand": "Basco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p26.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 6800
+    },
+    {
+     "size": "1L",
+     "price": 2500
+    }
+   ],
+   "minPrice": 2500,
+   "maxPrice": 6800
+  },
+  {
+   "id": "p27",
+   "name": "Wood Master 2Pack PU Clear Varnish",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p27.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2850
+    },
+    {
+     "size": "1L",
+     "price": 1050
+    }
+   ],
+   "minPrice": 1050,
+   "maxPrice": 2850
+  },
+  {
+   "id": "p28",
+   "name": "Wood Master Mahogany Varnish Stain",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p28.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2850
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 2850
+  },
+  {
+   "id": "p29",
+   "name": "Wood Master Sanding Sealer",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p29.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2800
+    },
+    {
+     "size": "1L",
+     "price": 1050
+    }
+   ],
+   "minPrice": 1050,
+   "maxPrice": 2800
+  },
+  {
+   "id": "p3",
+   "name": "DuraCoat Clearsil",
+   "brand": "Basco",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p3.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 11500
+    },
+    {
+     "size": "4L",
+     "price": 2600
+    }
+   ],
+   "minPrice": 2600,
+   "maxPrice": 11500
+  },
+  {
+   "id": "p30",
+   "name": "Wood Master PU Woodseal Clear Varnish",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p30.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1250
+    },
+    {
+     "size": "4L",
+     "price": 3500
+    }
+   ],
+   "minPrice": 1250,
+   "maxPrice": 3500
+  },
+  {
+   "id": "p31",
+   "name": "Wood Master Timber Stain",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p31.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 3800
+    }
+   ],
+   "minPrice": 3800,
+   "maxPrice": 3800
+  },
+  {
+   "id": "p32",
+   "name": "Wood Master Multipurpose Clear Varnish",
+   "brand": "Crown",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p32.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5l",
+     "price": 3000
+    }
+   ],
+   "minPrice": 3000,
+   "maxPrice": 3000
+  },
+  {
+   "id": "p33",
+   "name": "Seweco Clear Varnish",
+   "brand": "Seweco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p33.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2600
+    },
+    {
+     "size": "1L",
+     "price": 850
+    }
+   ],
+   "minPrice": 850,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p34",
+   "name": "Seweco NC Sanding Sealer",
+   "brand": "Seweco",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p34.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2600
+    },
+    {
+     "size": "1L",
+     "price": 850
+    }
+   ],
+   "minPrice": 850,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p35",
+   "name": "Solai Shellac Varnish",
+   "brand": "Solai",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p35.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 3000
+    },
+    {
+     "size": "1L",
+     "price": 850
+    }
+   ],
+   "minPrice": 850,
+   "maxPrice": 3000
+  },
+  {
+   "id": "p36",
+   "name": "Solai Mahogany Stain Powder",
+   "brand": "Other",
+   "category": "Wood Finishes & Varnishes",
+   "description": "",
+   "image": "/assets/images/products/p36.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1 spoon",
+     "price": 100
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 100
+  },
+  {
+   "id": "p37",
+   "name": "DuraCoat Acrylic Sealer",
+   "brand": "Basco",
+   "category": "Primers, Sealers & Undercoats",
+   "description": "",
+   "image": "/assets/images/products/p37.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2500
+    },
+    {
+     "size": "1l",
+     "price": 750
+    }
+   ],
+   "minPrice": 750,
+   "maxPrice": 2500
+  },
+  {
+   "id": "p38",
+   "name": "DuraCoat Universal Undercoat",
+   "brand": "Basco",
+   "category": "Primers, Sealers & Undercoats",
+   "description": "",
+   "image": "/assets/images/products/p38.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2700
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 2700
+  },
+  {
+   "id": "p39",
+   "name": "Aquatech Superlatex Bond 503",
+   "brand": "Basco",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p39.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 950
+  },
+  {
+   "id": "p40",
+   "name": "AquaTech PW 203 Waterproofing Powder",
+   "brand": "Basco",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p40.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 150
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 150
+  },
+  {
+   "id": "p41",
+   "name": "Aquatech LQ 202 Waterproofing Liquid",
+   "brand": "Basco",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p41.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 500
+    }
+   ],
+   "minPrice": 500,
+   "maxPrice": 500
+  },
+  {
+   "id": "p42",
+   "name": "Crown Dr Fix it Pidiproof Lw +101",
+   "brand": "Crown",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p42.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1l",
+     "price": 550
+    }
+   ],
+   "minPrice": 550,
+   "maxPrice": 550
+  },
+  {
+   "id": "p43",
+   "name": "Crown Dr fix it Superlatex 1L",
+   "brand": "Crown",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p43.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1kg",
+     "price": 1050
+    },
+    {
+     "size": "5kg",
+     "price": 3600
+    }
+   ],
+   "minPrice": 1050,
+   "maxPrice": 3600
+  },
+  {
+   "id": "p44",
+   "name": "Crown Sureseal",
+   "brand": "Crown",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p44.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1000
+    },
+    {
+     "size": "5L",
+     "price": 3700
+    }
+   ],
+   "minPrice": 1000,
+   "maxPrice": 3700
+  },
+  {
+   "id": "p45",
+   "name": "Crown Transeal",
+   "brand": "Crown",
+   "category": "Primers, Sealers & Undercoats",
+   "description": "",
+   "image": "/assets/images/products/p45.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2600
+    },
+    {
+     "size": "1L",
+     "price": 800
+    }
+   ],
+   "minPrice": 800,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p46",
+   "name": "Crown Wood Primer",
+   "brand": "Crown",
+   "category": "Primers, Sealers & Undercoats",
+   "description": "",
+   "image": "/assets/images/products/p46.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 900
+    },
+    {
+     "size": "4L",
+     "price": 2700
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 2700
+  },
+  {
+   "id": "p47",
+   "name": "Crown Universal Undercoat",
+   "brand": "Crown",
+   "category": "Primers, Sealers & Undercoats",
+   "description": "",
+   "image": "/assets/images/products/p47.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 950
+    },
+    {
+     "size": "4L",
+     "price": 2800
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 2800
+  },
+  {
+   "id": "p49",
+   "name": "DuraCoat Smotex Filler",
+   "brand": "Basco",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p49.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5kgs",
+     "price": 600
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 600
+  },
+  {
+   "id": "p5",
+   "name": "Crown Silk Vinyl Emulsion",
+   "brand": "Crown",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p5.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 14000
+    },
+    {
+     "size": "4L",
+     "price": 2950
+    },
+    {
+     "size": "1L",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 14000
+  },
+  {
+   "id": "p50",
+   "name": "DuraCoat Realroc",
+   "brand": "Basco",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p50.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "30kgs",
+     "price": 4700
+    }
+   ],
+   "minPrice": 4700,
+   "maxPrice": 4700
+  },
+  {
+   "id": "p51",
+   "name": "Crown Walplast",
+   "brand": "Crown",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p51.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "25kgs",
+     "price": 1400
+    },
+    {
+     "size": "2.5kgs",
+     "price": 350
+    },
+    {
+     "size": "1kg",
+     "price": 150
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 1400
+  },
+  {
+   "id": "p52",
+   "name": "Crown Dr Fix it Powder",
+   "brand": "Crown",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p52.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "500G",
+     "price": 150
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 150
+  },
+  {
+   "id": "p53",
+   "name": "Crown Ruff n Tuff",
+   "brand": "Crown",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p53.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "30kgs",
+     "price": 4700
+    },
+    {
+     "size": "5kgs",
+     "price": 1700
+    }
+   ],
+   "minPrice": 1700,
+   "maxPrice": 4700
+  },
+  {
+   "id": "p54",
+   "name": "Gokul Bodyfiller",
+   "brand": "Gokul",
+   "category": "Fillers & Skimcoats",
+   "description": "",
+   "image": "/assets/images/products/p54.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "0.8kgs",
+     "price": 900
+    },
+    {
+     "size": "2.3kgs",
+     "price": 1300
+    },
+    {
+     "size": "4.5kgs",
+     "price": 2600
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p55",
+   "name": "Durabond PU Foam",
+   "brand": "Basco",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "",
+   "sku": "",
+   "inStock": false,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "750ml",
+     "price": 1000
+    }
+   ],
+   "minPrice": 1000,
+   "maxPrice": 1000
+  },
+  {
+   "id": "p56",
+   "name": "Crown Stronghold Tile adhesive",
+   "brand": "Crown",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p56.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1kg",
+     "price": 600
+    },
+    {
+     "size": "4kg",
+     "price": 1700
+    },
+    {
+     "size": "25kgs",
+     "price": 9000
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 9000
+  },
+  {
+   "id": "p57",
+   "name": "Crown Stronghold Parquet Adhesive",
+   "brand": "Crown",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p57.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1kg",
+     "price": 600
+    },
+    {
+     "size": "4kg",
+     "price": 1700
+    },
+    {
+     "size": "20kg",
+     "price": 7500
+    },
+    {
+     "size": "25kgs",
+     "price": 9000
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 9000
+  },
+  {
+   "id": "p58",
+   "name": "Crystal Grout",
+   "brand": "Crystal",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p58.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "White",
+     "price": 150
+    },
+    {
+     "size": "Grey",
+     "price": 150
+    },
+    {
+     "size": "Beige",
+     "price": 150
+    }
+   ],
+   "minPrice": 150,
+   "maxPrice": 150
+  },
+  {
+   "id": "p59",
+   "name": "Ponal Wood Glue",
+   "brand": "Other",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p59.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "250ml",
+     "price": 250
+    },
+    {
+     "size": "500ml",
+     "price": 450
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 450
+  },
+  {
+   "id": "p6",
+   "name": "Crown Covermatt",
+   "brand": "Crown",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p6.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L - Brilliant White",
+     "price": 4300
+    },
+    {
+     "size": "4L  - Brilliant White",
+     "price": 1100
+    },
+    {
+     "size": "1L  - Brilliant White",
+     "price": 600
+    },
+    {
+     "size": "20L - Tinted",
+     "price": 4500
+    },
+    {
+     "size": "4L - Tinted",
+     "price": 1300
+    },
+    {
+     "size": "1L - Tinted",
+     "price": 800
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 4500
+  },
+  {
+   "id": "p60",
+   "name": "GP Silicone Sealant",
+   "brand": "Other",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p60.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 350
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 350
+  },
+  {
+   "id": "p61",
+   "name": "Tangit",
+   "brand": "Other",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p61.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "50ML",
+     "price": 250
+    },
+    {
+     "size": "100ml",
+     "price": 450
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 450
+  },
+  {
+   "id": "p62",
+   "name": "Super glue",
+   "brand": "Other",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p62.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 50
+    }
+   ],
+   "minPrice": 50,
+   "maxPrice": 50
+  },
+  {
+   "id": "p63",
+   "name": "Plascon Dampseal",
+   "brand": "Plascon",
+   "category": "Waterproofing",
+   "description": "",
+   "image": "/assets/images/products/p63.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 4500
+    },
+    {
+     "size": "1L",
+     "price": 1500
+    }
+   ],
+   "minPrice": 1500,
+   "maxPrice": 4500
+  },
+  {
+   "id": "p64",
+   "name": "DuraCoat Bituminous Black",
+   "brand": "Basco",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p64.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2300
+    },
+    {
+     "size": "1L",
+     "price": 800
+    }
+   ],
+   "minPrice": 800,
+   "maxPrice": 2300
+  },
+  {
+   "id": "p65",
+   "name": "DuraCoat Matt Black Paint",
+   "brand": "Basco",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p65.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2700
+    },
+    {
+     "size": "1L",
+     "price": 900
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 2700
+  },
+  {
+   "id": "p66",
+   "name": "DuraCoat Roof Paint",
+   "brand": "Basco",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p66.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3000
+    },
+    {
+     "size": "1L",
+     "price": 1050
+    }
+   ],
+   "minPrice": 1050,
+   "maxPrice": 3000
+  },
+  {
+   "id": "p67",
+   "name": "DuraCoat Floor Paint",
+   "brand": "Basco",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p67.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3100
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 3100
+  },
+  {
+   "id": "p68",
+   "name": "DuraCoat Road Marking Paint",
+   "brand": "Basco",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p68.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 4400
+    },
+    {
+     "size": "1L",
+     "price": 1300
+    }
+   ],
+   "minPrice": 1300,
+   "maxPrice": 4400
+  },
+  {
+   "id": "p69",
+   "name": "Crown Silver Aluminium",
+   "brand": "Crown",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p69.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1400
+    },
+    {
+     "size": "4L",
+     "price": 4300
+    }
+   ],
+   "minPrice": 1400,
+   "maxPrice": 4300
+  },
+  {
+   "id": "p7",
+   "name": "Crown Vinyl Matt Emulsion Luxury",
+   "brand": "Crown",
+   "category": "Interior Emulsion",
+   "description": "",
+   "image": "/assets/images/products/p7.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 900
+    },
+    {
+     "size": "4L",
+     "price": 2800
+    },
+    {
+     "size": "20L",
+     "price": 13500
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 13500
+  },
+  {
+   "id": "p70",
+   "name": "Crown Roadline Paint",
+   "brand": "Crown",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p70.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1400
+    },
+    {
+     "size": "4L",
+     "price": 4600
+    }
+   ],
+   "minPrice": 1400,
+   "maxPrice": 4600
+  },
+  {
+   "id": "p71",
+   "name": "Crown Gold Metallica",
+   "brand": "Crown",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p71.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 2500
+    }
+   ],
+   "minPrice": 2500,
+   "maxPrice": 2500
+  },
+  {
+   "id": "p72",
+   "name": "Crown Bituminous Black",
+   "brand": "Crown",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p72.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2300
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 2300
+  },
+  {
+   "id": "p73",
+   "name": "Crown Matt Finish Black",
+   "brand": "Crown",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p73.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1300
+    },
+    {
+     "size": "4L",
+     "price": 3300
+    }
+   ],
+   "minPrice": 1300,
+   "maxPrice": 3300
+  },
+  {
+   "id": "p74",
+   "name": "Glitters",
+   "brand": "Other",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p74.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 700
+    },
+    {
+     "size": "—",
+     "price": 400
+    }
+   ],
+   "minPrice": 400,
+   "maxPrice": 700
+  },
+  {
+   "id": "p75",
+   "name": "Conta",
+   "brand": "General",
+   "category": "Adhesives & Grouts",
+   "description": "",
+   "image": "/assets/images/products/p75.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "50ml",
+     "price": 180
+    },
+    {
+     "size": "100ml",
+     "price": 350
+    },
+    {
+     "size": "250ml",
+     "price": 400
+    },
+    {
+     "size": "500ml",
+     "price": 650
+    },
+    {
+     "size": "1000ml",
+     "price": 1200
+    }
+   ],
+   "minPrice": 180,
+   "maxPrice": 1200
+  },
+  {
+   "id": "p76",
+   "name": "Spray Paint",
+   "brand": "Other",
+   "category": "Specialty & Decorative",
+   "description": "",
+   "image": "/assets/images/products/p76.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "White",
+     "price": 350
+    },
+    {
+     "size": "Grey",
+     "price": 350
+    },
+    {
+     "size": "Silver",
+     "price": 350
+    },
+    {
+     "size": "Gold",
+     "price": 350
+    },
+    {
+     "size": "Chrome",
+     "price": 400
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 400
+  },
+  {
+   "id": "p78",
+   "name": "DuraCoat Road Marking Thinner",
+   "brand": "Basco",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p78.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 2500
+    },
+    {
+     "size": "1L",
+     "price": 750
+    }
+   ],
+   "minPrice": 750,
+   "maxPrice": 2500
+  },
+  {
+   "id": "p79",
+   "name": "DuraCoat White Spirit",
+   "brand": "Basco",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 1700
+    },
+    {
+     "size": "1l",
+     "price": 600
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 1700
+  },
+  {
+   "id": "p8",
+   "name": "DuraCoat Silicon Exterior Emulsion",
+   "brand": "Basco",
+   "category": "Exterior Paint",
+   "description": "",
+   "image": "/assets/images/products/p8.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 16500
+    },
+    {
+     "size": "4L",
+     "price": 3200
+    },
+    {
+     "size": "1L",
+     "price": 1100
+    }
+   ],
+   "minPrice": 1100,
+   "maxPrice": 16500
+  },
+  {
+   "id": "p80",
+   "name": "Basco Mineral Turpentine",
+   "brand": "Basco",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p80.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 1500
+    },
+    {
+     "size": "1L",
+     "price": 400
+    }
+   ],
+   "minPrice": 400,
+   "maxPrice": 1500
+  },
+  {
+   "id": "p81",
+   "name": "DuraCoat 2Pack Thinner",
+   "brand": "Basco",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p81.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 3850
+    },
+    {
+     "size": "1L",
+     "price": 900
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 3850
+  },
+  {
+   "id": "p82",
+   "name": "Crown White Spirit",
+   "brand": "Crown",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p82.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 1700
+    },
+    {
+     "size": "1L",
+     "price": 600
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 1700
+  },
+  {
+   "id": "p83",
+   "name": "Crown Roadline thinner",
+   "brand": "Crown",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p83.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 900
+    },
+    {
+     "size": "5L",
+     "price": 2600
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p84",
+   "name": "Crown Two Pack Thinner",
+   "brand": "Crown",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p84.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 1400
+    },
+    {
+     "size": "5L",
+     "price": 3850
+    }
+   ],
+   "minPrice": 1400,
+   "maxPrice": 3850
+  },
+  {
+   "id": "p85",
+   "name": "Crown Hi-gloss Thinner",
+   "brand": "Crown",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p85.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 600
+    },
+    {
+     "size": "5L",
+     "price": 2600
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 2600
+  },
+  {
+   "id": "p86",
+   "name": "Crown Standard Thinner",
+   "brand": "Crown",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p86.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 600
+    },
+    {
+     "size": "5L",
+     "price": 1800
+    }
+   ],
+   "minPrice": 600,
+   "maxPrice": 1800
+  },
+  {
+   "id": "p87",
+   "name": "Super Standard Thinner",
+   "brand": "Seweco",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p87.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4.4L",
+     "price": 1700
+    },
+    {
+     "size": "1L",
+     "price": 500
+    }
+   ],
+   "minPrice": 500,
+   "maxPrice": 1700
+  },
+  {
+   "id": "p88",
+   "name": "Crystal White Spirit",
+   "brand": "Crystal",
+   "category": "Thinners & Solvents",
+   "description": "",
+   "image": "/assets/images/products/p88.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 500
+    },
+    {
+     "size": "5L",
+     "price": 1500
+    },
+    {
+     "size": "0.5L",
+     "price": 250
+    }
+   ],
+   "minPrice": 250,
+   "maxPrice": 1500
+  },
+  {
+   "id": "p89",
+   "name": "Acrylic 9'' Roller",
+   "brand": "Basco",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p89.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 500
+    }
+   ],
+   "minPrice": 500,
+   "maxPrice": 500
+  },
+  {
+   "id": "p9",
+   "name": "DuraCoat Rainshield White",
+   "brand": "Basco",
+   "category": "Exterior Paint",
+   "description": "",
+   "image": "/assets/images/products/p9.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3200
+    },
+    {
+     "size": "20L",
+     "price": 16000
+    }
+   ],
+   "minPrice": 3200,
+   "maxPrice": 16000
+  },
+  {
+   "id": "p90",
+   "name": "Licon HCL",
+   "brand": "Licon",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p90.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1L",
+     "price": 350
+    },
+    {
+     "size": "5L",
+     "price": 1200
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 1200
+  },
+  {
+   "id": "p91",
+   "name": "Fiber Tape",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p91.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 350
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 350
+  },
+  {
+   "id": "p92",
+   "name": "Corner Tape",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p92.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 1000
+    }
+   ],
+   "minPrice": 1000,
+   "maxPrice": 1000
+  },
+  {
+   "id": "p93",
+   "name": "Masking Tape 50M",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p93.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "3/4\"",
+     "price": 100
+    },
+    {
+     "size": "1\"",
+     "price": 150
+    },
+    {
+     "size": "2\"",
+     "price": 250
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 250
+  },
+  {
+   "id": "p96",
+   "name": "Artist Brush",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p96.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "—",
+     "price": 50
+    }
+   ],
+   "minPrice": 50,
+   "maxPrice": 50
+  },
+  {
+   "id": "p97",
+   "name": "Fixtech Brush",
+   "brand": "Other",
+   "category": "Accessories & Tools",
+   "description": "",
+   "image": "/assets/images/products/p97.jpg",
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1\"",
+     "price": 100
+    },
+    {
+     "size": "2\"",
+     "price": 150
+    },
+    {
+     "size": "3\"",
+     "price": 250
+    },
+    {
+     "size": "4\"",
+     "price": 350
+    },
+    {
+     "size": "6\"",
+     "price": 500
+    }
+   ],
+   "minPrice": 100,
+   "maxPrice": 500
+  }
+ ],
+ "updatedAt": "2026-09-21T13:57:23+00:00",
+ "_meta": {
+  "source": "mysql",
+  "updatedAt": "2026-09-21T13:57:23+00:00",
+  "productCount": 106
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Metumi POS",
+  "short_name": "Metumi POS",
+  "start_url": "/pos",
+  "display": "standalone",
+  "background_color": "#f5f5f4",
+  "theme_color": "#0f3d3e",
+  "icons": []
+}

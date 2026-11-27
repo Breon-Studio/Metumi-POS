@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page here is authenticated and shows live stock/sales, so nothing is prerendered.
+  cacheComponents: false,
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {

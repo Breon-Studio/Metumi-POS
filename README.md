@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Metumi Stock & POS
 
-## Getting Started
+Stock management and point of sale for **Metumi Paints Centre** (Thindigua, Kiambu Road). It feeds live stock and
+prices to metumipaints.com and receives the site's orders.
 
-First, run the development server:
+- **POS** (`/pos`): a till for tablets and PCs. It handles barcode scanning, Crown and DuraCoat chart tinting with base
+  selection, split payments (cash, M-Pesa STK push, M-Pesa till code, card), 80 mm receipts, and keeps selling offline.
+- **Back office** (`/admin`): dashboard, stock levels and history, receiving deliveries, stock takes, sales and voids,
+  web orders, products/bases/prices, tint formula import, M-Pesa reconciliation, tills, users.
+- **Website API** (`/api/public/*`): a catalogue feed in the same format the site already reads, a tint/base lookup,
+  and order intake.
+
+Stack: Next.js 16 (App Router) · PostgreSQL · Drizzle ORM · Tailwind.
+
+## How paint is modelled
+
+| Concept | Example |
+|---|---|
+| **Product** | Crown Silk Vinyl Emulsion |
+| **Tint bases** (per product) | Brilliant White · Pastel · Accent · Deep |
+| **SKU** = product × base × pack | `CRN-P5-DB-4L` = Silk Vinyl, Deep base, 4 L |
+| **Stock** | held per SKU per location in an append-only ledger (`stock_movements`) |
+| **Colour** | 4,139 chart colours (Crown `AP…`, DuraCoat) imported from the website |
+| **Colour → base rule** | "Crown AP156-5 needs the Deep base", optionally per product, with the colorant formula |
+
+A tinted sale takes stock from the **base SKU** and records the chart code, base and formula on the sale line, so
+touch-up tins can be repeated exactly.
+
+- **Multi-base products** (Silk Vinyl, Vinyl Matt, Supergloss, Silicone exteriors…): the colour picks the base.
+- **Single-base products** (Covermatt, Superfast, Vesta Gloss…): every colour is tinted from the white base, plus
+  an optional **tint fee** per tin. Covermatt's +KES 200 is taken from the current site. Deep shades are flagged:
+  *"may need a deeper base"*.
+- **Fixed colours** (road marking yellow/white) and **plain items** (brushes in 1"–6", thinners) work the same way:
+  each size or variant is a SKU.
+- **Break-bulk**: a SKU can draw from another SKU's stock (e.g. polythene per metre from the roll, set with
+  `stock_from_sku_id` and `stock_factor`).
+
+### Where the base comes from
+
+1. A **product-specific rule** or **chart-wide rule** imported from the tinting machine (Back office → Tint formulas, CSV:
+   `chart,code,base[,product][,colorant,amount,…]`).
+2. With no rule, the till **suggests** a base from the colour's lightness and saturation and shows
+   *"confirm on the tinting machine"*. The cashier can override it.
+
+> The starting base set-up in `scripts/seed-config.ts` is an assumption: it lists which products are multi-base vs
+> single-base, the base names, and gives every base the same price. Confirm it against the current Crown and DuraCoat
+> base price lists (Deep bases are often priced differently), then edit it in Back office → Products.
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local        # set DATABASE_URL
+npm install
+npm run db:migrate
+SEED_ADMIN_PASSWORD='choose-one' npm run db:seed
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The seed loads the live catalogue (`scripts/seed-data/catalogue.json`, exported from metumipaints.com) and colour
+charts, then creates till **T1**, admin `admin` (the password you set, POS PIN `0000`) and `cashier` (PIN `1234`).
+**Change both PINs before go-live.**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+First run on the shop PC or tablet:
+1. Sign in at `/login` as admin.
+2. In **Tills**, click **Use this device**. Cashier PINs only work on registered tills.
+3. Open `/pos`. Install it as an app from the browser menu so it opens full screen and offline.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Offline selling
 
-## Learn More
+The till caches the catalogue, prices and colours in IndexedDB, and a service worker caches the page. Sales made offline
+are queued on the device with their own receipt numbers (`T1-000123`) and synced when the connection returns. Syncing is
+idempotent, so retries never double-count. Cash, card and M-Pesa till-code payments work offline. STK push needs a
+connection. If an offline sale takes stock below zero, it is flagged on the sale and the dashboard.
 
-To learn more about Next.js, take a look at the following resources:
+## Website integration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The site already reads `{apiBase}/api/public/catalogue` (see `js/catalogue-loader.js` and `js/site-config.js` on
+metumipaints.com). To switch it over:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Deploy this app (e.g. `stock.metumipaints.com`).
+2. On the site, set `apiBase: 'https://stock.metumipaints.com'` in `js/site-config.js`.
 
-## Deploy on Vercel
+The feed keeps the current format: `products[].variants[{size, price}]`, Covermatt's `"20L - Brilliant White"` /
+`"20L - Tinted"` pairs, the `p0…p132` ids. It also adds `products[].tint` (mode, chart, bases) and `products[].skus`
+(per-base price and stock).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/public/catalogue` | Catalogue + stock (cached 60 s) |
+| `GET /api/public/tint?product=p5&code=AP153-1` | Which base and price a colour needs in a product |
+| `POST /api/public/orders` | Place an order. Prices are recalculated server-side and stock is reserved. |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Order body:
+
+```json
+{ "customer": { "name": "…", "phone": "07…", "email": "…", "address": "…" },
+  "note": "…",
+  "items": [ { "productId": "p5", "size": "4L", "qty": 2, "colour": { "chart": "crown", "code": "AP153-1" } } ] }
+```
+
+Stock levels are **hidden** on the site (`inStock: true`, `stockQty: null`) until `WEB_PUBLISH_STOCK=true`. Turn it on
+after the first full stock take, or every product will show as out of stock.
+
+Web orders appear under **Web orders** with the flow *open → confirmed → paid → collected/delivered*. Cancelling returns
+the reserved stock.
+
+## M-Pesa (Daraja)
+
+| Variable | |
+|---|---|
+| `MPESA_ENV` | `sandbox`, `production`, or `test` (simulated, dev only) |
+| `MPESA_CONSUMER_KEY` / `MPESA_CONSUMER_SECRET` / `MPESA_PASSKEY` | from the Daraja portal |
+| `MPESA_SHORTCODE`, `MPESA_TILL`, `MPESA_TRANSACTION_TYPE` | Buy Goods: till number + `CustomerBuyGoodsOnline` |
+| `MPESA_CALLBACK_BASE_URL` | public https URL of this app |
+| `MPESA_CALLBACK_SECRET` | long random string. Callbacks are only accepted on `/api/mpesa/callback/<secret>` |
+
+- **STK push**: the cashier enters the phone number, the customer approves on their phone, and the till completes
+  the sale itself. The server refuses an STK payment Safaricom hasn't confirmed, and refuses one already used on
+  another sale.
+- **Till code**: the customer pays the till and the cashier types the code from the SMS. Register the C2B URLs
+  `/api/mpesa/c2b/<secret>/confirmation` and `/validation` so codes are matched automatically. Until then, unmatched
+  codes are listed under **M-Pesa check**. Codes cannot be reused.
+- Test mode (`MPESA_ENV=test`) approves after 4 seconds, and amount 1 simulates a cancelled prompt. It is refused in
+  production builds unless `MPESA_TEST_IN_PRODUCTION=yes` (staging only).
+
+Card payments are recorded from the card machine's approval code.
+
+## Catalogue issues found while importing
+
+- **Crown PU Clear Varnish Matt Finish** (`p20`): 4 L is KES 800 and 1 L is KES 3,500. These look swapped.
+- **Glitters** (`p74`): two unnamed variants (KES 700 / 400). Imported as "Each" and "Each #2". Rename them.
+- **Polythene per metre / Sand paper per foot**: imported as separate SKUs. Link them to the roll as break-bulk once
+  the roll length is known.
