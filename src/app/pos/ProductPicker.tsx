@@ -79,7 +79,7 @@ export function ProductPicker({
 
   return (
     <section className="flex min-h-0 min-w-0 flex-col">
-      <div className="space-y-4 border-b border-line bg-white px-6 py-5">
+      <div className="space-y-4 border-b border-line bg-white px-6 pb-3 pt-5">
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={input}
@@ -106,7 +106,7 @@ export function ProductPicker({
             ))}
           </div>
         </div>
-        <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1">
+        <div className="chip-scroll -mx-6 flex gap-2 overflow-x-auto px-6 pb-3.5">
           <Chip active={!cat} onClick={() => setCat(null)}>
             All categories
           </Chip>

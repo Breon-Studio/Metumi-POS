@@ -58,3 +58,10 @@ input[type="number"] { -moz-appearance: textfield; }
   .print-area { position: absolute; inset: 0 auto auto 0; width: 72mm; }
   @page { size: 80mm auto; margin: 4mm; }
 }
+
+/* Category chip row on the till: slim scrollbar, sitting clear of the chips */
+.chip-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+.chip-scroll::-webkit-scrollbar { height: 6px; }
+.chip-scroll::-webkit-scrollbar-track { background: transparent; }
+.chip-scroll::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 999px; }
+.chip-scroll:hover::-webkit-scrollbar-thumb { background: #c9cbcd; }
