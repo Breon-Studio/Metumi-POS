@@ -1,11 +1,12 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { PageHeader } from "@/components/ui";
 import { ReceiveForm } from "./ReceiveForm";
+import { supplierSummaries } from "@/server/suppliers";
 
 export default async function ReceivePage() {
   const locations = await db.select({ id: s.locations.id, name: s.locations.name }).from(s.locations).where(eq(s.locations.active, true));
-  const suppliers = await db.select({ name: s.suppliers.name }).from(s.suppliers).orderBy(asc(s.suppliers.name));
+  const suppliers = (await supplierSummaries()).map((x) => ({ id: x.id, name: x.name, termsDays: x.termsDays, owed: x.owed, overdue: x.overdue }));
   const skus = (
     await db.execute(sql`
       select k.id, k.code, k.barcode, p.name || ' · ' || k.label || coalesce(' · ' || b.name, '') as label, k.cost
@@ -16,7 +17,7 @@ export default async function ReceivePage() {
   return (
     <>
       <PageHeader eyebrow="Inventory" title="Receive delivery" sub="Add what arrived from the supplier. Stock goes up as soon as you save." />
-      <ReceiveForm locations={locations} suppliers={suppliers.map((x) => x.name)} skus={skus} />
+      <ReceiveForm locations={locations} suppliers={suppliers} skus={skus} />
     </>
   );
 }

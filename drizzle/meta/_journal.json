@@ -29,6 +29,13 @@
       "when": 1795808224962,
       "tag": "0003_customers_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795810772435,
+      "tag": "0004_suppliers_payables",
+      "breakpoints": true
     }
   ]
 }

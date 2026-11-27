@@ -327,8 +327,17 @@ export const stockMovements = pgTable(
 export const suppliers = pgTable("suppliers", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
+  contactName: text("contact_name"),
   phone: text("phone"),
   email: text("email"),
+  address: text("address"),
+  /** how to pay them: paybill / till / bank account details */
+  paymentDetails: text("payment_details"),
+  /** days of credit they give; invoices are overdue after this */
+  termsDays: integer("terms_days").notNull().default(30),
+  notes: text("notes"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const goodsReceipts = pgTable("goods_receipts", {
@@ -339,9 +348,39 @@ export const goodsReceipts = pgTable("goods_receipts", {
     .references(() => locations.id),
   reference: text("reference"), // supplier invoice / delivery note no.
   note: text("note"),
+  /** value of the delivery at buying price (KES) */
+  total: integer("total").notNull().default(0),
+  /** when the supplier expects payment (receipt date + their terms) */
+  dueDate: timestamp("due_date", { withTimezone: true }),
   userId: integer("user_id").references(() => users.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** invoice = delivery we owe for; payment = money we paid; adjustment = credit note / correction */
+export const supplierLedgerKindEnum = pgEnum("supplier_ledger_kind", ["invoice", "payment", "adjustment"]);
+
+/** Append-only payables ledger. What Metumi owes a supplier is the sum of amount. */
+export const supplierLedger = pgTable(
+  "supplier_ledger",
+  {
+    id: serial("id").primaryKey(),
+    supplierId: integer("supplier_id")
+      .notNull()
+      .references(() => suppliers.id),
+    kind: supplierLedgerKindEnum("kind").notNull(),
+    /** + Metumi owes more, − Metumi owes less */
+    amount: integer("amount").notNull(),
+    receiptId: integer("receipt_id").references(() => goodsReceipts.id),
+    /** bank | mpesa | cash | cheque (payments) */
+    method: text("method"),
+    reference: text("reference"),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    note: text("note"),
+    userId: integer("user_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("supplier_ledger_supplier_idx").on(t.supplierId)],
+);
 
 /* ------------------------------------------------------------------ */
 /* Customers & credit                                                  */

@@ -234,6 +234,7 @@ async function loadCatalogue(): Promise<Sku[]> {
 /* ------------------------------------------------------------------ */
 async function clearTransactional() {
   await db.execute(sql`delete from customer_ledger`);
+  await db.execute(sql`delete from supplier_ledger`);
   await db.execute(sql`delete from payments`);
   await db.execute(sql`delete from sale_lines`);
   await db.execute(sql`delete from stock_movements`);
@@ -316,12 +317,24 @@ async function loadDemo() {
   });
 
   // suppliers
-  const supplierNames = { Crown: "Crown Paints Kenya PLC", DuraCoat: "Basco Products (K) Ltd", other: "Nairobi Hardware Supplies" };
+  const SUPPLIERS: Record<string, { name: string; contact: string; terms: number; pay: string }> = {
+    Crown: { name: "Crown Paints Kenya PLC", contact: "Wanjiru (sales rep)", terms: 30, pay: "Bank transfer: Equity Bank, Crown Paints Kenya PLC" },
+    DuraCoat: { name: "Basco Products (K) Ltd", contact: "Otieno (area sales)", terms: 30, pay: "Paybill 222111, account METUMI" },
+    other: { name: "Nairobi Hardware Supplies", contact: "Rahul", terms: 14, pay: "Till 556677 or cash on delivery" },
+  };
   const supplierIds: Record<string, number> = {};
-  for (const [key, name] of Object.entries(supplierNames)) {
-    const [row] = await db.insert(s.suppliers).values({ name, phone: newPhone() }).returning({ id: s.suppliers.id });
+  for (const [key, x] of Object.entries(SUPPLIERS)) {
+    const [row] = await db
+      .insert(s.suppliers)
+      .values({ name: x.name, contactName: x.contact, phone: newPhone(), termsDays: x.terms, paymentDetails: x.pay, createdAt: dayStartUtc(-DAYS - 60) })
+      .returning({ id: s.suppliers.id });
     supplierIds[key] = row.id;
   }
+  // a supplier that's paid up, and one Metumi stopped using
+  await db.insert(s.suppliers).values([
+    { name: "Gokul Fillers & Adhesives", contactName: "Mr. Patel", phone: newPhone(), termsDays: 7, paymentDetails: "Cash on delivery", createdAt: dayStartUtc(-DAYS - 60) },
+    { name: "Thika Road Paint Wholesalers", contactName: "Njoki", phone: newPhone(), termsDays: 30, active: false, notes: "Stopped buying: late deliveries", createdAt: dayStartUtc(-DAYS - 200) },
+  ]);
   const supplierFor = (k: Sku) => (k.brand === "Crown" ? "Crown" : k.brand === "DuraCoat" ? "DuraCoat" : "other");
 
   // customers
@@ -365,7 +378,7 @@ async function loadDemo() {
   const neverStocked = new Set(skus.filter((k) => k.weight <= 1 && chance(0.18)).map((k) => k.id));
   const target = (k: Sku) => Math.max(Math.ceil(k.reorder * 2.5), Math.ceil(daily(k) * 16));
 
-  const deliver = (offset: number, skipRate: number) => {
+  const deliver = (offset: number, skipRate: number, opening = false) => {
     const t = at(offset, 8, int(0, 40));
     const bySupplier = new Map<string, { sku: Sku; qty: number }[]>();
     for (const k of skus) {
@@ -374,15 +387,15 @@ async function loadDemo() {
       const want = target(k);
       if (have > k.reorder * 1.5 && have >= want * 0.5) continue;
       const qty = want - have;
-      const sup = supplierFor(k);
+      const sup = opening ? "opening" : supplierFor(k);
       bySupplier.set(sup, [...(bySupplier.get(sup) ?? []), { sku: k, qty }]);
     }
     for (const [sup, items] of bySupplier) {
       const key = randomUUID();
-      receipts.push({ key, supplier: sup, t, reference: `${sup === "Crown" ? "CPK" : sup === "DuraCoat" ? "BAS" : "NHS"}-INV-${int(10000, 99999)}`, items });
+      receipts.push({ key, supplier: sup, t, reference: opening ? "OPENING-COUNT" : `${sup === "Crown" ? "CPK" : sup === "DuraCoat" ? "BAS" : "NHS"}-INV-${int(10000, 99999)}`, items });
       for (const it of items) {
         stock.set(it.sku.id, stock.get(it.sku.id)! + it.qty);
-        moves.push({ t, skuId: it.sku.id, delta: it.qty, reason: "receive", note: key, unitCost: it.sku.cost, userId: admin.id });
+        moves.push({ t, skuId: it.sku.id, delta: it.qty, reason: opening ? "opening" : "receive", note: key, unitCost: it.sku.cost, userId: admin.id });
       }
     }
   };
@@ -452,7 +465,7 @@ async function loadDemo() {
   for (const c of CUSTOMERS) if (c.openingBalance) balance.set(c.id!, c.openingBalance);
 
   // opening stock before the first trading day
-  deliver(-DAYS - 1, 0);
+  deliver(-DAYS - 1, 0, true);
 
   for (let d = -DAYS; d <= 0; d++) {
     const wd = weekday(d);
@@ -664,13 +677,42 @@ async function loadDemo() {
   console.log(`Writing ${sales.length} sales, ${lines.length} lines, ${pays.length} payments, ${moves.length} stock movements…`);
 
   const receiptIds = new Map<string, number>();
+  const supLedger: (typeof s.supplierLedger.$inferInsert)[] = [];
   for (const r of receipts) {
+    if (r.supplier === "opening") {
+      // stock already on the shelves when the system started: counted, not bought from anyone
+      const [row] = await db
+        .insert(s.goodsReceipts)
+        .values({ supplierId: null, locationId, reference: r.reference, note: "Opening stock count (demo data)", total: Math.round(r.items.reduce((a, it) => a + it.qty * it.sku.cost, 0)), userId: admin.id, createdAt: r.t })
+        .returning({ id: s.goodsReceipts.id });
+      receiptIds.set(r.key, row.id);
+      continue;
+    }
+    const terms = SUPPLIERS[r.supplier].terms;
+    const total = Math.round(r.items.reduce((a, it) => a + it.qty * it.sku.cost, 0));
+    const dueDate = new Date(r.t.getTime() + terms * 86400_000);
     const [row] = await db
       .insert(s.goodsReceipts)
-      .values({ supplierId: supplierIds[r.supplier], locationId, reference: r.reference, note: "Delivery (demo data)", userId: admin.id, createdAt: r.t })
+      .values({ supplierId: supplierIds[r.supplier], locationId, reference: r.reference, note: "Delivery (demo data)", total, dueDate, userId: admin.id, createdAt: r.t })
       .returning({ id: s.goodsReceipts.id });
     receiptIds.set(r.key, row.id);
+    supLedger.push({ supplierId: supplierIds[r.supplier], kind: "invoice", amount: total, receiptId: row.id, reference: r.reference, dueDate, note: `Delivery #${row.id}`, userId: admin.id, createdAt: r.t });
+
+    // How each supplier gets paid:
+    //  Crown: in full a couple of days before the due date
+    //  Basco: on time, except the oldest invoice, which is only half paid and now overdue
+    //  Hardware: half the deliveries paid on delivery, the rest on terms
+    const sup = r.supplier;
+    const payOn = (t: Date, amount: number, method: string, note: string) => {
+      if (t.getTime() < now.getTime() && amount > 0)
+        supLedger.push({ supplierId: supplierIds[sup], kind: "payment", amount: -amount, receiptId: row.id, method, reference: method === "cash" ? null : method === "bank" ? `FT${int(100000000, 999999999)}` : mpesaCode(t), note, userId: admin.id, createdAt: t });
+    };
+    const firstOfSupplier = receipts.find((x) => x.supplier === sup) === r;
+    if (sup === "other" && chance(0.5)) payOn(new Date(r.t.getTime() + 30 * 60_000), total, "cash", `Paid on delivery #${row.id}`);
+    else if (sup === "DuraCoat" && firstOfSupplier) payOn(new Date(dueDate.getTime() - 86400_000), roundTo(total / 2, 100), "mpesa", "Part payment");
+    else payOn(new Date(dueDate.getTime() - int(1, 3) * 86400_000), total, sup === "Crown" ? "bank" : "mpesa", "Invoice payment");
   }
+  await chunked(supLedger, 400, (c) => db.insert(s.supplierLedger).values(c));
   await chunked(sales, 300, (c) => db.insert(s.sales).values(c));
   await chunked(lines, 400, (c) => db.insert(s.saleLines).values(c));
   await chunked(pays, 400, (c) => db.insert(s.payments).values(c));
@@ -681,7 +723,7 @@ async function loadDemo() {
   const moveRows = moves.map((m) => {
     const after = (running.get(m.skuId) ?? 0) + m.delta;
     running.set(m.skuId, after);
-    const receiptId = m.reason === "receive" && m.note ? receiptIds.get(m.note) ?? null : null;
+    const receiptId = (m.reason === "receive" || m.reason === "opening") && m.note ? receiptIds.get(m.note) ?? null : null;
     return {
       skuId: m.skuId,
       locationId,

@@ -8,10 +8,18 @@ import { kes } from "@/lib/units";
 
 type Sku = { id: number; code: string; barcode: string | null; label: string; cost: number | null };
 type Line = { skuId: number; qty: number; unitCost: number | null };
+type Supplier = { id: number; name: string; termsDays: number; owed: number; overdue: number };
 
-export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: number; name: string }[]; suppliers: string[]; skus: Sku[] }) {
+const NEW = "new";
+
+export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: number; name: string }[]; suppliers: Supplier[]; skus: Sku[] }) {
   const [locationId, setLocationId] = useState(locations[0]?.id);
-  const [supplier, setSupplier] = useState("");
+  const [supplierChoice, setSupplierChoice] = useState<string>("");
+  const [newSup, setNewSup] = useState({ name: "", phone: "", termsDays: 30 });
+  const [settlement, setSettlement] = useState<"account" | "paid">("account");
+  const [payMethod, setPayMethod] = useState<"bank" | "mpesa" | "cash" | "cheque">("mpesa");
+  const [payReference, setPayReference] = useState("");
+  const [today] = useState(() => Date.now());
   const [reference, setReference] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const [q, setQ] = useState("");
@@ -30,16 +38,61 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
     setQ("");
   };
   const total = lines.reduce((a, l) => a + l.qty * (l.unitCost ?? 0), 0);
+  const supplier = suppliers.find((x) => String(x.id) === supplierChoice) ?? null;
+  const terms = supplier?.termsDays ?? (supplierChoice === NEW ? newSup.termsDays : 0);
+  const due = new Date(today + terms * 86400_000).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
+  const missingCost = lines.filter((l) => l.unitCost == null).length;
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 rounded-lg border border-line bg-white shadow-card p-4 sm:grid-cols-3">
-        <select value={locationId} onChange={(e) => setLocationId(Number(e.target.value))} className={input}>
-          {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </select>
-        <input list="suppliers" value={supplier} onChange={(e) => setSupplier(e.target.value)} placeholder="Supplier (e.g. Crown Paints, Basco)" className={input} />
-        <datalist id="suppliers">{suppliers.map((x) => <option key={x} value={x} />)}</datalist>
-        <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Invoice / delivery note no." className={input} />
+      <div className="space-y-3 rounded-lg border border-line bg-white p-4 shadow-card">
+        <div className="grid gap-2 sm:grid-cols-3">
+          <label className="text-xs font-semibold uppercase tracking-[0.08em] text-stone-500">
+            Supplier
+            <select value={supplierChoice} onChange={(e) => setSupplierChoice(e.target.value)} className={`${input} mt-1 w-full font-normal normal-case tracking-normal text-charcoal`} aria-label="Supplier">
+              <option value="">No supplier (own purchase / stock found)</option>
+              {suppliers.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                  {x.owed > 0 ? ` (owed KES ${x.owed.toLocaleString("en-KE")})` : ""}
+                </option>
+              ))}
+              <option value={NEW}>+ Add a new supplier…</option>
+            </select>
+          </label>
+          <label className="text-xs font-semibold uppercase tracking-[0.08em] text-stone-500">
+            Invoice / delivery note
+            <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="e.g. CPK-INV-20431" className={`${input} mt-1 w-full font-normal normal-case tracking-normal text-charcoal`} />
+          </label>
+          <label className="text-xs font-semibold uppercase tracking-[0.08em] text-stone-500">
+            Receive into
+            <select value={locationId} onChange={(e) => setLocationId(Number(e.target.value))} className={`${input} mt-1 w-full font-normal normal-case tracking-normal text-charcoal`}>
+              {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
+        </div>
+
+        {supplierChoice === NEW && (
+          <div className="grid gap-2 rounded border border-dashed border-stone-300 bg-cream p-3 sm:grid-cols-[2fr_1fr_1fr]">
+            <input autoFocus value={newSup.name} onChange={(e) => setNewSup({ ...newSup, name: e.target.value })} placeholder="Supplier name" className={input} />
+            <input value={newSup.phone} onChange={(e) => setNewSup({ ...newSup, phone: e.target.value })} placeholder="Phone" className={input} />
+            <label className="flex items-center gap-2 text-sm">
+              Pays in
+              <input type="number" min={0} value={newSup.termsDays} onChange={(e) => setNewSup({ ...newSup, termsDays: Math.max(0, Number(e.target.value)) })} className={`${input} w-20`} />
+              days
+            </label>
+            <p className="text-xs text-stone-500 sm:col-span-3">
+              Saved to <Link href="/admin/suppliers" className="underline">Suppliers</Link> when you receive. Add contact and bank details there.
+            </p>
+          </div>
+        )}
+        {supplier && (
+          <p className="text-sm text-stone-600">
+            {supplier.owed > 0 ? <>Metumi already owes {supplier.name} <b>{kes(supplier.owed)}</b>{supplier.overdue > 0 && <span className="text-brand-700"> ({kes(supplier.overdue)} overdue)</span>}. </> : <>Nothing owed to {supplier.name} right now. </>}
+            Terms: {supplier.termsDays ? `${supplier.termsDays} days` : "pay on delivery"}.{" "}
+            <Link href={`/admin/suppliers/${supplier.id}`} className="underline">Statement</Link>
+          </p>
+        )}
       </div>
 
       <div className="relative rounded-lg border border-line bg-white shadow-card p-4">
@@ -78,17 +131,65 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
           </tbody>
         </table>
         {lines.length > 0 && <div className="mt-3 text-right font-semibold">Delivery value {kes(total)}</div>}
+        {missingCost > 0 && <p className="mt-1 text-right text-xs text-brand-700">{missingCost} line(s) have no unit cost, so they aren&apos;t counted in what you owe.</p>}
       </div>
+
+      {(supplier || supplierChoice === NEW) && lines.length > 0 && (
+        <div className="space-y-3 rounded-lg border border-line bg-white p-4 shadow-card">
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-stone-500">Payment for this delivery</div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSettlement("account")}
+              className={`rounded border-2 px-3 py-2 text-left text-sm ${settlement === "account" ? "border-brand-600 bg-brand-50" : "border-line"}`}
+            >
+              <div className="font-semibold">On account (pay later)</div>
+              <div className="text-xs text-stone-500">{kes(total)} added to what you owe · due {terms ? due : "now"}</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettlement("paid")}
+              className={`rounded border-2 px-3 py-2 text-left text-sm ${settlement === "paid" ? "border-brand-600 bg-brand-50" : "border-line"}`}
+            >
+              <div className="font-semibold">Paid on delivery</div>
+              <div className="text-xs text-stone-500">Recorded as paid in full</div>
+            </button>
+          </div>
+          {settlement === "paid" && (
+            <div className="flex flex-wrap gap-2">
+              <select value={payMethod} onChange={(e) => setPayMethod(e.target.value as typeof payMethod)} className={input}>
+                <option value="mpesa">M-Pesa (paybill / till)</option>
+                <option value="bank">Bank transfer</option>
+                <option value="cash">Cash</option>
+                <option value="cheque">Cheque</option>
+              </select>
+              <input value={payReference} onChange={(e) => setPayReference(e.target.value)} placeholder="Payment reference (M-Pesa code, cheque no.)" className={`${input} min-w-64 flex-1`} />
+            </div>
+          )}
+        </div>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">
         <button
-          disabled={!lines.length || pending || lines.some((l) => !(l.qty > 0))}
+          disabled={!lines.length || pending || lines.some((l) => !(l.qty > 0)) || (supplierChoice === NEW && newSup.name.trim().length < 2)}
           onClick={() =>
             start(async () => {
               setError(null);
               try {
-                await receiveStock(JSON.stringify({ locationId, supplier, reference, lines, updateCost: true }));
+                await receiveStock(
+                  JSON.stringify({
+                    locationId,
+                    supplierId: supplier?.id ?? null,
+                    newSupplier: supplierChoice === NEW ? { name: newSup.name, phone: newSup.phone, termsDays: newSup.termsDays } : null,
+                    reference,
+                    lines,
+                    updateCost: true,
+                    settlement,
+                    payMethod: settlement === "paid" ? payMethod : undefined,
+                    payReference: settlement === "paid" ? payReference : undefined,
+                  }),
+                );
               } catch (e) {
                 if (e instanceof Error && e.message.includes("NEXT_REDIRECT")) throw e;
                 setError(e instanceof Error ? e.message : "Failed");

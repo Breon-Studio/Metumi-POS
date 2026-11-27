@@ -139,11 +139,26 @@ Cost. Changing a buying price later doesn't rewrite past profit. Set buying pric
 when receiving stock. Items with no buying price are highlighted, left out of profit, and listed on the Reports
 page with links to fix them.
 
+## Suppliers & what Metumi owes
+
+Back office → **Suppliers** lists every supplier with what Metumi owes them, the overdue amount (past their
+payment terms), the next due date and the last delivery. Add suppliers there, or inline while receiving.
+
+- **Receiving** (Receive stock) has a supplier dropdown that shows what's already owed. Each delivery posts an
+  invoice for its value at buying price, due after the supplier's terms. Choose **On account** (pay later) or
+  **Paid on delivery** (M-Pesa, bank, cash or cheque, with a reference).
+- **Supplier page:** a statement with running balance, each delivery's due date (paid, part-paid or overdue),
+  payment recording, credit notes and adjustments (returns, opening balances), contact and payment details.
+  Payments are applied to the oldest unpaid delivery first.
+- **Removing:** a supplier with no history is deleted. One with past deliveries is archived (hidden, restorable)
+  so old deliveries keep their supplier. A supplier who is still owed money can't be removed.
+- Payables live in an append-only `supplier_ledger` (invoice / payment / adjustment). The balance is its sum.
+
 ## Demo data
 
 `scripts/demo-data.ts` fills the system with about six weeks of invented trading so it can be seen working:
 - buying prices and reorder levels
-- deliveries from Crown, Basco and a hardware supplier
+- an opening stock count, then deliveries from Crown, Basco and a hardware supplier, with supplier invoices and payments (one overdue)
 - 24 regular customers, including contractors on credit
 - around 550 till sales with tinted paint and every payment method, credit repayments, web orders, and a couple of voids
 
