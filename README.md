@@ -139,6 +139,26 @@ Cost. Changing a buying price later doesn't rewrite past profit. Set buying pric
 when receiving stock. Items with no buying price are highlighted, left out of profit, and listed on the Reports
 page with links to fix them.
 
+## Demo data
+
+`scripts/demo-data.ts` fills the system with about six weeks of invented trading so it can be seen working:
+- buying prices and reorder levels
+- deliveries from Crown, Basco and a hardware supplier
+- 24 regular customers, including contractors on credit
+- around 550 till sales with tinted paint and every payment method, credit repayments, web orders, and a couple of voids
+
+All stock moves through the normal ledger, so stock, reports and credit reconcile. While it's loaded, a
+**Demo data** banner shows in the back office and on the till.
+
+| | Vercel (project env `DEMO_DATA`, then redeploy) | Locally |
+|---|---|---|
+| Load once (wipes existing transactions; refuses if there are over 300 real sales) | `load` | `npm run demo:load` |
+| Replace with a fresh set ending today | `reload` | `npx tsx --env-file=.env.local scripts/demo-data.ts reload` |
+| Remove everything it added (sales, stock, customers, buying prices, demo cashiers) | `clear` | `npm run demo:clear` |
+
+Demo cashiers: **Beatrice Atieno** (PIN 2468) and **Collins Kiprop** (PIN 1357). **Clear the demo data and remove
+`DEMO_DATA` before go-live.**
+
 ## M-Pesa (Daraja)
 
 | Variable | |

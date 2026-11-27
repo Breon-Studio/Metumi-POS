@@ -291,6 +291,7 @@ export function PosApp() {
             </button>
           )}
           {stale && <span className="rounded-full bg-cream px-3 py-1 text-xs">prices from {new Date(boot.generatedAt).toLocaleString()}</span>}
+          {boot.demo && <span className="rounded-full bg-gold px-3 py-1 text-xs font-semibold text-charcoal">Demo data</span>}
           {boot.mpesa === "test" && <span className="rounded-full bg-fuchsia-600 px-3 py-1 text-xs font-semibold text-white">M-Pesa test mode</span>}
           <span className="border-l border-line pl-3 font-medium">{boot.user.name}</span>
           {boot.user.role !== "cashier" && (

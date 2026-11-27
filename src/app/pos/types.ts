@@ -30,6 +30,8 @@ export type Bootstrap = {
   colours: Colour[];
   rules: Rule[];
   customers: PosCustomer[];
+  /** sample data is loaded (show a badge) */
+  demo?: boolean;
 };
 
 export type CartLine = {

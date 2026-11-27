@@ -3,9 +3,11 @@ import { requireUser } from "@/server/auth";
 import { LogoutButton } from "./LogoutButton";
 import { AdminNav } from "./AdminNav";
 import { Logo } from "@/components/Logo";
+import { demoDataLoaded } from "@/server/demo";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireUser(["admin", "manager"]);
+  const demo = await demoDataLoaded();
   return (
     <div className="flex min-h-screen">
       <nav className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-white px-3 py-5 md:flex">
@@ -33,6 +35,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
           <AdminNav variant="top" />
         </div>
+        {demo && (
+          <div className="border-b border-gold/40 bg-gold/15 px-4 py-2 text-center text-xs text-charcoal md:px-10">
+            <b className="uppercase tracking-[0.08em]">Demo data</b> · The sales, stock, customers and buying prices here are sample data for
+            trying the system. Clear them before go-live (set <code>DEMO_DATA=clear</code> and redeploy).
+          </div>
+        )}
         <main className="mx-auto max-w-6xl p-4 md:p-10">{children}</main>
       </div>
     </div>

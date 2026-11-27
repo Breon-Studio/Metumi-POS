@@ -6,7 +6,7 @@ import { kes } from "@/lib/units";
 export default async function Dashboard() {
   const [t, low, days, tints] = await Promise.all([todaySummary(), lowStock(15), salesByDay(14), topTints(30)]);
   const max = Math.max(1, ...days.map((d) => d.total));
-  const METHOD: Record<string, string> = { cash: "Cash", mpesa_stk: "M-Pesa (prompt)", mpesa_manual: "M-Pesa (till code)", card: "Card" };
+  const METHOD: Record<string, string> = { cash: "Cash", mpesa_stk: "M-Pesa (prompt)", mpesa_manual: "M-Pesa (till code)", card: "Card", credit: "On account (credit)" };
 
   return (
     <>

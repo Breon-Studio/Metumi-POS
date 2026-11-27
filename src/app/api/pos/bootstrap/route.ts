@@ -5,6 +5,7 @@ import { currentTerminal } from "@/server/terminal";
 import { loadCatalogue, loadColours, loadRules } from "@/server/catalogue";
 import { mpesaMode } from "@/server/mpesa";
 import { loadPosCustomers } from "@/server/customers";
+import { demoDataLoaded } from "@/server/demo";
 
 /** Everything the till needs to sell offline. Cached on the device. */
 export async function GET() {
@@ -14,7 +15,7 @@ export async function GET() {
   if (!terminal) return Response.json({ error: "This device is not registered as a till" }, { status: 403 });
 
   const [location] = await db.select().from(s.locations).where(eq(s.locations.id, terminal.locationId));
-  const [products, colours, rules, last, customers] = await Promise.all([
+  const [products, colours, rules, last, customers, demo] = await Promise.all([
     loadCatalogue(terminal.locationId),
     loadColours(),
     loadRules(),
@@ -23,6 +24,7 @@ export async function GET() {
       from sales where terminal_id = ${terminal.id}
     `),
     loadPosCustomers(),
+    demoDataLoaded(),
   ]);
 
   return Response.json({
@@ -36,5 +38,6 @@ export async function GET() {
     colours,
     rules,
     customers,
+    demo,
   });
 }
