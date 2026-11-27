@@ -59,10 +59,14 @@ export const saleStatusEnum = pgEnum("sale_status", [
 
 export const paymentMethodEnum = pgEnum("payment_method", [
   "cash",
+  "credit", // put on the customer's account; tracked in customer_ledger
   "mpesa_stk", // STK push initiated from the POS
   "mpesa_manual", // customer paid till/paybill; cashier typed the M-Pesa code
   "card", // external PDQ terminal; cashier typed auth/reference
 ]);
+
+/** charge = credit sale (customer owes more); payment = repayment; adjustment = correction or void (either sign) */
+export const ledgerKindEnum = pgEnum("ledger_kind", ["charge", "payment", "adjustment"]);
 
 export const paymentStatusEnum = pgEnum("payment_status", [
   "pending",
@@ -340,6 +344,57 @@ export const goodsReceipts = pgTable("goods_receipts", {
 });
 
 /* ------------------------------------------------------------------ */
+/* Customers & credit                                                  */
+/* ------------------------------------------------------------------ */
+
+export const customers = pgTable(
+  "customers",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    /** normalised 2547XXXXXXXX / 2541XXXXXXXX when it is a Kenyan mobile, else as typed */
+    phone: text("phone").unique(),
+    email: text("email"),
+    company: text("company"),
+    notes: text("notes"),
+    /** last payment method the customer used: cash | mpesa | card | credit */
+    preferredMethod: text("preferred_method"),
+    /** number to send M-Pesa prompts to (often the same as phone) */
+    mpesaPhone: text("mpesa_phone"),
+    creditAllowed: boolean("credit_allowed").notNull().default(false),
+    /** KES; 0 = no limit set (credit still needs creditAllowed) */
+    creditLimit: integer("credit_limit").notNull().default(0),
+    lastPurchaseAt: timestamp("last_purchase_at", { withTimezone: true }),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("customers_name_idx").on(t.name)],
+);
+
+/** Append-only credit ledger. A customer's balance (what they owe) is the sum of amount. */
+export const customerLedger = pgTable(
+  "customer_ledger",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id),
+    kind: ledgerKindEnum("kind").notNull(),
+    /** + increases what the customer owes, − reduces it */
+    amount: integer("amount").notNull(),
+    saleId: uuid("sale_id"),
+    /** how a repayment was made: cash | mpesa | card */
+    method: text("method"),
+    reference: text("reference"),
+    note: text("note"),
+    userId: integer("user_id").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("customer_ledger_customer_idx").on(t.customerId), index("customer_ledger_sale_idx").on(t.saleId)],
+);
+
+/* ------------------------------------------------------------------ */
 /* Sales (POS + web orders)                                            */
 /* ------------------------------------------------------------------ */
 
@@ -356,6 +411,7 @@ export const sales = pgTable(
       .references(() => locations.id),
     terminalId: integer("terminal_id").references(() => terminals.id),
     cashierId: integer("cashier_id").references(() => users.id),
+    customerId: integer("customer_id").references(() => customers.id),
     customerName: text("customer_name"),
     customerPhone: text("customer_phone"),
     customerEmail: text("customer_email"),
@@ -392,6 +448,8 @@ export const saleLines = pgTable(
     tintFee: integer("tint_fee").notNull().default(0),
     discount: integer("discount").notNull().default(0),
     lineTotal: integer("line_total").notNull(),
+    /** buying price per unit at the time of sale (from skus.cost), for profit reports */
+    unitCost: integer("unit_cost"),
     colourId: integer("colour_id").references(() => colours.id),
     colourChart: text("colour_chart"),
     colourCode: text("colour_code"),

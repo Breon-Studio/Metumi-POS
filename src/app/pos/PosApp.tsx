@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { kv, queue, type QueuedSale } from "./store";
-import type { Bootstrap, CartLine, CompletedSale, Payment } from "./types";
+import type { Bootstrap, CartLine, CompletedSale, Payment, PosCustomer } from "./types";
+import { CustomerPicker } from "./CustomerPicker";
 import { lineTotal } from "./types";
 import { LoginScreen } from "./LoginScreen";
 import { ProductPicker } from "./ProductPicker";
@@ -29,7 +30,7 @@ export function PosApp() {
       return [];
     }
   });
-  const [customer, setCustomer] = useState({ name: "", phone: "" });
+  const [customer, setCustomer] = useState<PosCustomer | null>(null);
   const [discount, setDiscount] = useState(0);
   const [configuring, setConfiguring] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
@@ -144,6 +145,17 @@ export function PosApp() {
     setConfiguring(null);
   };
 
+  /** Keep the till's cached customer list current (also used offline). */
+  const saveCustomer = useCallback((c: PosCustomer) => {
+    setBoot((b) => {
+      if (!b) return b;
+      const customers = [c, ...b.customers.filter((x) => x.id !== c.id)];
+      const next = { ...b, customers };
+      kv.set("bootstrap", next).catch(() => {});
+      return next;
+    });
+  }, []);
+
   const product = useMemo(() => boot?.products.find((p) => p.id === configuring) ?? null, [boot, configuring]);
 
   const nextReceiptNumber = useCallback(() => {
@@ -165,8 +177,9 @@ export function PosApp() {
       number,
       terminalCode: boot.terminal.code,
       soldAt,
-      customerName: customer.name || null,
-      customerPhone: customer.phone || null,
+      customerId: customer?.id ?? null,
+      customerName: customer?.name ?? null,
+      customerPhone: customer?.phone ?? null,
       discount,
       lines: cart.map((l) => ({
         skuId: l.skuId,
@@ -186,6 +199,7 @@ export function PosApp() {
     await queue.put({ id, number, payload, queuedAt: soldAt });
     let synced = false;
     let finalNumber = number;
+    let serverBalance: number | null = null;
     try {
       const res = await fetch("/api/pos/sales", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await res.json().catch(() => ({}));
@@ -193,6 +207,7 @@ export function PosApp() {
         await queue.remove(id);
         synced = true;
         finalNumber = j.number ?? number;
+        serverBalance = typeof j.customerBalance === "number" ? j.customerBalance : null;
         if (j.stockWarning) setToast("Sold more than the system shows in stock. Check the count.");
       } else if (res.status === 422 || res.status === 400) {
         // the server refused this sale (e.g. M-Pesa not confirmed); don't keep retrying it
@@ -207,6 +222,21 @@ export function PosApp() {
     }
     setPending(await queue.all());
 
+    // remember how this customer paid and what they now owe
+    let balanceAfter: number | null = null;
+    if (customer) {
+      const credit = payments.filter((p) => p.method === "credit").reduce((a, p) => a + p.amount, 0);
+      const main = [...payments].sort((a, b) => b.amount - a.amount)[0];
+      const stk = payments.find((p) => p.method === "mpesa_stk")?.phone;
+      balanceAfter = serverBalance ?? customer.balance + credit;
+      saveCustomer({
+        ...customer,
+        balance: balanceAfter,
+        preferredMethod: main.method.startsWith("mpesa") ? "mpesa" : main.method,
+        mpesaPhone: stk ? toMsisdn(stk) ?? customer.mpesaPhone : customer.mpesaPhone,
+      });
+    }
+
     setReceipt({
       id,
       number: finalNumber,
@@ -216,14 +246,15 @@ export function PosApp() {
       subtotal,
       discount,
       total,
-      customerName: customer.name,
-      customerPhone: customer.phone,
+      customerName: customer?.name,
+      customerPhone: customer?.phone ?? undefined,
+      customerBalance: balanceAfter,
       cashier: boot.user.name,
       synced,
     });
     setCart([]);
     setDiscount(0);
-    setCustomer({ name: "", phone: "" });
+    setCustomer(null);
     setPaying(false);
   };
 
@@ -359,10 +390,7 @@ export function PosApp() {
             ))}
           </ul>
           <div className="space-y-3 border-t border-line bg-cream/60 px-5 py-5">
-            <div className="grid grid-cols-2 gap-2">
-              <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Customer name (optional)" value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} />
-              <input className="rounded border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-600" placeholder="Phone (optional)" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} />
-            </div>
+            <CustomerPicker customers={boot.customers ?? []} selected={customer} online={online} onSelect={setCustomer} onCreated={saveCustomer} />
             <div className="flex items-center justify-between text-sm">
               <span>Subtotal</span>
               <span>{kes(subtotal)}</span>
@@ -394,8 +422,14 @@ export function PosApp() {
       </main>
 
       {product && <ConfigureDialog product={product} colours={boot.colours} rules={boot.rules} onAdd={addLine} onClose={() => setConfiguring(null)} />}
-      {paying && <PayDialog total={total} mpesa={boot.mpesa} online={online} reference={boot.terminal.code} defaultPhone={customer.phone} onComplete={completeSale} onClose={() => setPaying(false)} />}
+      {paying && <PayDialog total={total} mpesa={boot.mpesa} online={online} reference={boot.terminal.code} defaultPhone="" customer={customer} onComplete={completeSale} onClose={() => setPaying(false)} />}
       {receipt && <Receipt sale={receipt} location={boot.location.name} onClose={() => setReceipt(null)} />}
     </div>
   );
+}
+
+/** 07xx / 01xx / +2547xx → 2547xxxxxxxx */
+function toMsisdn(raw: string): string | null {
+  const m = raw.replace(/\D/g, "").match(/^(?:254|0)?([17]\d{8})$/);
+  return m ? `254${m[1]}` : null;
 }

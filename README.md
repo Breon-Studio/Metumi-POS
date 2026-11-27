@@ -104,6 +104,41 @@ after the first full stock take, or every product will show as out of stock.
 Web orders appear under **Web orders** with the flow *open → confirmed → paid → collected/delivered*. Cancelling returns
 the reserved stock.
 
+## Customers & credit
+
+- **Customers** (Back office → Customers, or **+ Add customer** on the till) hold name, phone, company, notes,
+  their **usual payment method** and **M-Pesa number**. Both are remembered from their last purchase.
+  When a customer is chosen at the till, payment opens on their usual method, and M-Pesa prompts go to their
+  saved number without retyping. Website orders create or match customers by phone.
+- **Credit ("On account")** is a payment method at the till. A manager switches credit on per customer and can
+  set a limit. The till shows what they owe and how much credit is left, and a sale can be split (part on account,
+  part cash or M-Pesa). Live sales over the limit are refused; sales made offline are accepted, because the goods
+  have already left the shop.
+- Every credit sale, repayment and correction goes into an append-only **customer ledger**, so a customer's
+  balance is the sum of their ledger. Voiding a credit sale reverses its charge.
+- **Credit tracker** (Back office → Credit tracker) lists who owes what, who is over their limit, and how long the
+  oldest unpaid credit has been outstanding (payments are applied to the oldest purchases first). Take repayments
+  on the customer's page by cash, card, an M-Pesa code, or an M-Pesa prompt to their saved number (verified
+  against Safaricom's callback). Opening balances from an old credit book go in as adjustments.
+
+## Daily sales report (Excel)
+
+Back office → **Reports** previews any day and downloads `Metumi-daily-sales-YYYY-MM-DD.xlsx`
+(`GET /api/admin/reports/daily?date=YYYY-MM-DD`). The workbook uses the POS styling: logo, the red/gold/blue
+stripe, red table headers, cream rows and KES formats.
+
+| Sheet | Contents |
+|---|---|
+| Summary | Net sales, gross profit, margin, cost of goods, discounts, items sold; takings by payment method; credit repaid; total money in; top products by profit |
+| Sales lines | Every item sold: time, receipt, cashier, customer, product, size, base, colour, qty, price, tinting, discount, net sales, **buying price, cost, profit, margin**, paid by. Filters and live totals. |
+| By product | Each size and base with qty, net sales, cost, profit and margin |
+| Credit | Sold on account today, repayments received, and balances owed at the end of the day |
+
+Profit uses the **buying price recorded when the item was sold**: `sale_lines.unit_cost`, copied from the SKU's
+Cost. Changing a buying price later doesn't rewrite past profit. Set buying prices in Products (Cost column), or
+when receiving stock. Items with no buying price are highlighted, left out of profit, and listed on the Reports
+page with links to fix them.
+
 ## M-Pesa (Daraja)
 
 | Variable | |

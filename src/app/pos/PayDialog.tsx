@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Payment } from "./types";
+import { creditAvailable, displayPhone, type Payment, type PosCustomer } from "./types";
 import { kes } from "@/lib/units";
 
-type Tab = "cash" | "mpesa" | "card";
+type Tab = "cash" | "mpesa" | "card" | "credit";
 
 /** Collect one or more payments (split tender) until the total is covered. */
 export function PayDialog({
@@ -13,6 +13,7 @@ export function PayDialog({
   online,
   reference,
   defaultPhone,
+  customer,
   onComplete,
   onClose,
 }: {
@@ -21,11 +22,18 @@ export function PayDialog({
   online: boolean;
   reference: string;
   defaultPhone: string;
+  customer: PosCustomer | null;
   onComplete: (p: Payment[]) => Promise<void>;
   onClose: () => void;
 }) {
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [tab, setTab] = useState<Tab>("cash");
+  // open on the customer's usual way of paying
+  const [tab, setTab] = useState<Tab>(() => {
+    const pref = customer?.preferredMethod;
+    if (pref === "credit" && customer?.creditAllowed) return "credit";
+    return pref === "mpesa" || pref === "card" ? pref : "cash";
+  });
+  const tabs: Tab[] = customer?.creditAllowed ? ["cash", "mpesa", "card", "credit"] : ["cash", "mpesa", "card"];
   const [busy, setBusy] = useState(false);
   const paid = payments.reduce((a, p) => a + p.amount, 0);
   const due = Math.max(0, total - paid);
@@ -74,16 +82,28 @@ export function PayDialog({
         ) : (
           <>
             <div className="flex border-b">
-              {(["cash", "mpesa", "card"] as Tab[]).map((t) => (
+              {tabs.map((t) => (
                 <button key={t} onClick={() => setTab(t)} className={`flex-1 py-3 font-medium ${tab === t ? "border-b-2 border-brand-600 text-brand-600" : "text-stone-500"}`}>
-                  {t === "cash" ? "Cash" : t === "mpesa" ? "M-Pesa" : "Card"}
+                  {t === "cash" ? "Cash" : t === "mpesa" ? "M-Pesa" : t === "card" ? "Card" : "On account"}
+                  {customer?.preferredMethod && (t === customer.preferredMethod) && <span className="ml-1 align-middle text-[0.6rem] font-bold uppercase tracking-[0.1em] text-stone-400">usual</span>}
                 </button>
               ))}
             </div>
             <div className="p-5">
               {tab === "cash" && <CashTab due={due} onPay={addPayment} />}
-              {tab === "mpesa" && <MpesaTab due={due} mpesa={mpesa} online={online} reference={reference} defaultPhone={defaultPhone} onPay={addPayment} />}
+              {tab === "mpesa" && (
+                <MpesaTab
+                  due={due}
+                  mpesa={mpesa}
+                  online={online}
+                  reference={reference}
+                  defaultPhone={displayPhone(customer?.mpesaPhone ?? customer?.phone) || defaultPhone}
+                  savedFor={customer?.mpesaPhone ? customer.name : null}
+                  onPay={addPayment}
+                />
+              )}
               {tab === "card" && <CardTab due={due} onPay={addPayment} />}
+              {tab === "credit" && customer && <CreditTab due={due} customer={customer} online={online} onPay={addPayment} />}
             </div>
           </>
         )}
@@ -95,6 +115,7 @@ export function PayDialog({
 function label(p: Payment) {
   if (p.method === "cash") return `Cash${p.tendered && p.tendered > p.amount ? ` (given ${kes(p.tendered)}, change ${kes(p.tendered - p.amount)})` : ""}`;
   if (p.method === "card") return `Card ${p.reference ?? ""}`;
+  if (p.method === "credit") return "On account";
   return `M-Pesa ${p.reference ?? ""}`;
 }
 
@@ -149,6 +170,7 @@ function MpesaTab({
   online,
   reference,
   defaultPhone,
+  savedFor,
   onPay,
 }: {
   due: number;
@@ -156,6 +178,7 @@ function MpesaTab({
   online: boolean;
   reference: string;
   defaultPhone: string;
+  savedFor: string | null;
   onPay: (p: Payment) => void;
 }) {
   const stkAvailable = mpesa !== "off" && online;
@@ -216,7 +239,8 @@ function MpesaTab({
 
       {mode === "stk" ? (
         <>
-          <input autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="Customer phone, e.g. 0712 345 678" className="w-full rounded-lg border-2 px-4 py-2" />
+          <input autoFocus={!phone} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="Customer phone, e.g. 0712 345 678" className="w-full rounded-lg border-2 px-4 py-2" />
+          {savedFor && phone && <p className="-mt-1 text-xs text-emerald-700">Saved M-Pesa number for {savedFor}. Just send the prompt.</p>}
           {state.kind === "waiting" ? (
             <div className="rounded-lg bg-emerald-50 p-4 text-center text-emerald-800">
               <div className="font-semibold">Waiting for the customer to enter their M-Pesa PIN…</div>
@@ -239,6 +263,44 @@ function MpesaTab({
           </button>
         </>
       )}
+    </div>
+  );
+}
+
+function CreditTab({ due, customer, online, onPay }: { due: number; customer: PosCustomer; online: boolean; onPay: (p: Payment) => void }) {
+  const avail = creditAvailable(customer);
+  const max = Math.min(due, avail);
+  const [amount, setAmount] = useState(max === Infinity ? due : max);
+  const after = customer.balance + amount;
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2 text-center text-sm">
+        <div className="rounded border border-line bg-cream p-2">
+          <div className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-stone-500">Owes now</div>
+          <div className="font-semibold">{kes(customer.balance)}</div>
+        </div>
+        <div className="rounded border border-line bg-cream p-2">
+          <div className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-stone-500">Limit</div>
+          <div className="font-semibold">{customer.creditLimit > 0 ? kes(customer.creditLimit) : "None"}</div>
+        </div>
+        <div className="rounded border border-line bg-cream p-2">
+          <div className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-stone-500">Available</div>
+          <div className={`font-semibold ${avail < due ? "text-brand-700" : ""}`}>{avail === Infinity ? "No limit" : kes(avail)}</div>
+        </div>
+      </div>
+      <input type="number" value={amount} onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value))))} className="w-full rounded-lg border-2 px-4 py-2 text-xl" />
+      {avail < due && <p className="text-xs text-brand-700">Only {kes(avail)} of credit is left. Take the rest in cash, M-Pesa or card.</p>}
+      {!online && <p className="text-xs text-amber-700">Offline: the balance shown is from when the till last synced.</p>}
+      <p className="text-sm text-stone-600">
+        {customer.name} will owe <b>{kes(after)}</b> after this sale.
+      </p>
+      <button
+        disabled={amount <= 0 || amount > due || amount > avail}
+        onClick={() => onPay({ method: "credit", amount })}
+        className="w-full rounded bg-charcoal py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white hover:bg-black disabled:opacity-30"
+      >
+        Put {kes(amount)} on account
+      </button>
     </div>
   );
 }

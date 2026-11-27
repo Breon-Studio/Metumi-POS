@@ -7,6 +7,8 @@ import { nextNumber, SaleError } from "@/server/sales";
 import { baseForColour, corsHeaders, lookupColour, parseWebSize, untintedSku } from "@/server/web";
 import { clientIp, jsonError, rateLimited } from "@/server/http";
 import { normalisePhone } from "@/server/mpesa";
+import { upsertWebCustomer } from "@/server/customers";
+import { inArray } from "drizzle-orm";
 
 const orderInput = z.object({
   customer: z.object({
@@ -99,6 +101,10 @@ export async function POST(req: Request) {
 
     const number = await db.transaction(async (tx) => {
       const n = await nextNumber(tx, "WEB");
+      const customerId = await upsertWebCustomer(tx, input.customer.name, input.customer.phone, input.customer.email || null);
+      const costs = new Map(
+        (await tx.select({ id: s.skus.id, cost: s.skus.cost }).from(s.skus).where(inArray(s.skus.id, lines.map((l) => l.skuId)))).map((r) => [r.id, r.cost]),
+      );
       const number = `WEB-${String(n).padStart(6, "0")}`;
       await tx.insert(s.sales).values({
         id,
@@ -106,6 +112,7 @@ export async function POST(req: Request) {
         channel: "web",
         status: "open",
         locationId,
+        customerId,
         customerName: input.customer.name,
         customerPhone: phone,
         customerEmail: input.customer.email || null,
@@ -115,7 +122,7 @@ export async function POST(req: Request) {
         total: subtotal,
         soldAt: new Date(),
       });
-      await tx.insert(s.saleLines).values(lines.map((l) => ({ ...l, saleId: id })));
+      await tx.insert(s.saleLines).values(lines.map((l) => ({ ...l, saleId: id, unitCost: costs.get(l.skuId) ?? null })));
       for (const l of lines) {
         await applyMovement(tx, { skuId: l.skuId, locationId, qtyDelta: -Number(l.qty), reason: "web_order", saleId: id });
       }

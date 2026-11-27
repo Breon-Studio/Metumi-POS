@@ -59,7 +59,7 @@ export function Receipt({ sale, location, onClose }: { sale: CompletedSale; loca
           {sale.payments.map((p, i) => (
             <div key={i} className="flex justify-between">
               <span>
-                {p.method === "cash" ? "Cash" : p.method === "card" ? "Card" : "M-Pesa"} {p.reference ?? ""}
+                {p.method === "cash" ? "Cash" : p.method === "card" ? "Card" : p.method === "credit" ? "On account" : "M-Pesa"} {p.reference ?? ""}
               </span>
               <span>{(p.tendered ?? p.amount).toLocaleString()}</span>
             </div>
@@ -68,6 +68,12 @@ export function Receipt({ sale, location, onClose }: { sale: CompletedSale; loca
             <div className="flex justify-between">
               <span>Change</span>
               <span>{change.toLocaleString()}</span>
+            </div>
+          )}
+          {sale.customerBalance != null && sale.customerBalance !== 0 && (
+            <div className="mt-1 flex justify-between font-bold">
+              <span>Account balance</span>
+              <span>{sale.customerBalance.toLocaleString()}</span>
             </div>
           )}
           <div className="my-2 border-t border-dashed" />

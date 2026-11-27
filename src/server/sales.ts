@@ -3,6 +3,7 @@ import { z } from "zod";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema as s, type Tx } from "@/db";
 import { applyMovement } from "./stock";
+import { balanceOf, cleanPhone, methodFamily } from "./customers";
 
 /* ------------------------------------------------------------------ */
 /* Input schemas                                                       */
@@ -29,7 +30,7 @@ export const saleLineInput = z.object({
 });
 
 export const paymentInput = z.object({
-  method: z.enum(["cash", "mpesa_stk", "mpesa_manual", "card"]),
+  method: z.enum(["cash", "mpesa_stk", "mpesa_manual", "card", "credit"]),
   amount: z.number().int().positive(),
   tendered: z.number().int().optional(),
   reference: z.string().max(64).optional(),
@@ -42,6 +43,7 @@ export const posSaleInput = z.object({
   number: z.string().regex(/^[A-Z0-9]{1,6}-\d{1,9}$/),
   terminalCode: z.string(),
   soldAt: z.string().datetime({ offset: true }),
+  customerId: z.number().int().nullish(),
   customerName: z.string().max(120).nullish(),
   customerPhone: z.string().max(20).nullish(),
   note: z.string().max(500).nullish(),
@@ -70,7 +72,7 @@ export async function nextNumber(tx: Tx, key: string): Promise<number> {
 
 /** Verify a payment against what M-Pesa told us. Returns the status to store. */
 async function verifyPayment(tx: Tx, p: z.infer<typeof paymentInput>) {
-  if (p.method === "cash" || p.method === "card") {
+  if (p.method === "cash" || p.method === "card" || p.method === "credit") {
     return { status: "confirmed" as const, reference: p.reference ?? null, meta: null };
   }
   if (p.method === "mpesa_stk") {
@@ -126,7 +128,7 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
 
     const skuIds = [...new Set(input.lines.map((l) => l.skuId))];
     const skuRows = await tx
-      .select({ id: s.skus.id, price: s.skus.price, allowFraction: s.skus.allowFraction })
+      .select({ id: s.skus.id, price: s.skus.price, allowFraction: s.skus.allowFraction, cost: s.skus.cost })
       .from(s.skus)
       .where(inArray(s.skus.id, skuIds));
     const skuMap = new Map(skuRows.map((r) => [r.id, r]));
@@ -144,6 +146,23 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
     const paid = input.payments.reduce((a, p) => a + p.amount, 0);
     if (paid < total) throw new SaleError(`Payments (KES ${paid}) do not cover the total (KES ${total})`);
 
+    // Customer & credit
+    const creditAmount = input.payments.filter((p) => p.method === "credit").reduce((a, p) => a + p.amount, 0);
+    const customer = input.customerId
+      ? (await tx.select().from(s.customers).where(eq(s.customers.id, input.customerId)).for("update"))[0]
+      : undefined;
+    if (input.customerId && !customer) throw new SaleError("That customer no longer exists. Refresh the till.");
+    if (creditAmount > 0) {
+      if (!customer) throw new SaleError("Choose a customer to sell on credit");
+      if (!customer.creditAllowed) throw new SaleError(`${customer.name} is not set up for credit`);
+      // Only enforce the limit for live sales; a sale made offline has already left the shop.
+      const fresh = Date.now() - new Date(input.soldAt).getTime() < 10 * 60_000;
+      const owed = await balanceOf(tx, customer.id);
+      if (fresh && customer.creditLimit > 0 && owed + creditAmount > customer.creditLimit) {
+        throw new SaleError(`${customer.name} would owe KES ${(owed + creditAmount).toLocaleString()}, over their KES ${customer.creditLimit.toLocaleString()} limit`);
+      }
+    }
+
     const verified = [];
     for (const p of input.payments) verified.push({ ...p, ...(await verifyPayment(tx, p)) });
 
@@ -160,8 +179,9 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
       locationId: terminal.locationId,
       terminalId: terminal.id,
       cashierId,
-      customerName: input.customerName ?? null,
-      customerPhone: input.customerPhone ?? null,
+      customerId: customer?.id ?? null,
+      customerName: input.customerName || customer?.name || null,
+      customerPhone: input.customerPhone || customer?.phone || null,
       note: input.note ?? null,
       subtotal,
       discount: input.discount,
@@ -180,6 +200,7 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
         tintFee: l.tintFee,
         discount: l.discount,
         lineTotal: lineTotal(l),
+        unitCost: skuMap.get(l.skuId)?.cost ?? null,
         colourId: l.colour?.id ?? null,
         colourChart: l.colour?.chart ?? null,
         colourCode: l.colour?.code ?? null,
@@ -218,8 +239,35 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
     }
     if (negative) await tx.update(s.sales).set({ stockWarning: true }).where(eq(s.sales.id, input.id));
 
+    let customerBalance: number | null = null;
+    if (customer) {
+      if (creditAmount > 0) {
+        await tx.insert(s.customerLedger).values({
+          customerId: customer.id,
+          kind: "charge",
+          amount: creditAmount,
+          saleId: input.id,
+          note: `Receipt ${number}`,
+          userId: cashierId,
+        });
+      }
+      // remember how they like to pay: the method that covered most of this sale
+      const main = [...input.payments].sort((a, b) => b.amount - a.amount)[0];
+      const stkPhone = cleanPhone(input.payments.find((p) => p.method === "mpesa_stk")?.phone);
+      await tx
+        .update(s.customers)
+        .set({
+          preferredMethod: methodFamily(main.method),
+          ...(stkPhone ? { mpesaPhone: stkPhone } : {}),
+          lastPurchaseAt: new Date(input.soldAt),
+          updatedAt: new Date(),
+        })
+        .where(eq(s.customers.id, customer.id));
+      customerBalance = await balanceOf(tx, customer.id);
+    }
+
     await tx.update(s.terminals).set({ lastSeenAt: new Date() }).where(eq(s.terminals.id, terminal.id));
-    return { id: input.id, number, duplicate: false, stockWarning: negative };
+    return { id: input.id, number, duplicate: false, stockWarning: negative, customerBalance };
   });
 }
 
@@ -241,6 +289,21 @@ export async function voidSale(saleId: string, userId: number, reason: string) {
         userId,
         note: reason,
       });
+    }
+    // take back anything this sale put on the customer's account
+    if (sale.customerId) {
+      const r = await tx.execute(sql`select coalesce(sum(amount),0)::int c from customer_ledger where sale_id = ${saleId}`);
+      const onAccount = Number((r.rows[0] as { c: number }).c);
+      if (onAccount !== 0) {
+        await tx.insert(s.customerLedger).values({
+          customerId: sale.customerId,
+          kind: "adjustment",
+          amount: -onAccount,
+          saleId,
+          note: `Sale ${sale.number} voided: ${reason}`,
+          userId,
+        });
+      }
     }
     await tx
       .update(s.sales)
