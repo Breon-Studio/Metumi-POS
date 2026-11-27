@@ -10,7 +10,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed:ci": "tsx scripts/seed.ts",
+    "vercel-build": "drizzle-kit migrate && tsx scripts/seed.ts && next build"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

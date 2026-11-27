@@ -215,7 +215,11 @@ async function main() {
     });
 
     console.log(`Seeded ${catalogue.products.length} products, ${skuCount} SKUs, ${colourRows.length} colours.`);
-    console.log(`Admin login: admin / ${adminPassword}   (POS PIN 0000)`);
+    console.log(
+      process.env.SEED_ADMIN_PASSWORD
+        ? "Admin login: admin / (SEED_ADMIN_PASSWORD)   (POS PIN 0000)"
+        : `Admin login: admin / ${adminPassword}   (POS PIN 0000)`,
+    );
     console.log(`Cashier POS PIN: 1234   ← change both before go-live`);
   });
 }
