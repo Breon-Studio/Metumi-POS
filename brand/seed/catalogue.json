@@ -1,0 +1,733 @@
+{
+ "categories": [
+  "Paint",
+  "Painting Tools",
+  "Building Materials",
+  "Hardware",
+  "Plumbing",
+  "Electrical"
+ ],
+ "brands": [
+  "Acme Paints",
+  "AquaFlow",
+  "Brite",
+  "BuildRight",
+  "Generic",
+  "ProTools",
+  "Solex"
+ ],
+ "products": [
+  {
+   "id": "s1",
+   "name": "Acme Silk Emulsion",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "Washable silk interior emulsion. Tinted to any colour on the Breon chart.",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 12500
+    },
+    {
+     "size": "4L",
+     "price": 2700
+    },
+    {
+     "size": "1L",
+     "price": 850
+    }
+   ],
+   "minPrice": 850,
+   "maxPrice": 12500
+  },
+  {
+   "id": "s2",
+   "name": "Acme Matt Emulsion",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "Smooth matt interior finish.",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 9800
+    },
+    {
+     "size": "4L",
+     "price": 2200
+    },
+    {
+     "size": "1L",
+     "price": 700
+    }
+   ],
+   "minPrice": 700,
+   "maxPrice": 9800
+  },
+  {
+   "id": "s3",
+   "name": "Acme Weatherguard Exterior",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "Exterior masonry paint with mould protection.",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": true,
+   "variants": [
+    {
+     "size": "20L",
+     "price": 15800
+    },
+    {
+     "size": "4L",
+     "price": 3500
+    }
+   ],
+   "minPrice": 3500,
+   "maxPrice": 15800
+  },
+  {
+   "id": "s4",
+   "name": "Acme Quick Dry Gloss",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "Gloss enamel for wood and metal.",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3300
+    },
+    {
+     "size": "1L",
+     "price": 950
+    },
+    {
+     "size": "500ml",
+     "price": 520
+    }
+   ],
+   "minPrice": 520,
+   "maxPrice": 3300
+  },
+  {
+   "id": "s5",
+   "name": "Acme Economy White",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "Budget white emulsion; tinted to light shades for a small fee.",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20L - White",
+     "price": 5200
+    },
+    {
+     "size": "20L - Tinted",
+     "price": 5400
+    },
+    {
+     "size": "4L - White",
+     "price": 1250
+    },
+    {
+     "size": "4L - Tinted",
+     "price": 1450
+    }
+   ],
+   "minPrice": 1250,
+   "maxPrice": 5400
+  },
+  {
+   "id": "s6",
+   "name": "Acme Undercoat",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 2400
+    },
+    {
+     "size": "1L",
+     "price": 750
+    }
+   ],
+   "minPrice": 750,
+   "maxPrice": 2400
+  },
+  {
+   "id": "s7",
+   "name": "Acme Wood Varnish",
+   "brand": "Acme Paints",
+   "category": "Paint",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4L",
+     "price": 3100
+    },
+    {
+     "size": "1L",
+     "price": 900
+    }
+   ],
+   "minPrice": 900,
+   "maxPrice": 3100
+  },
+  {
+   "id": "s8",
+   "name": "Paint Thinner",
+   "brand": "Generic",
+   "category": "Paint",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 1500
+    },
+    {
+     "size": "1L",
+     "price": 380
+    }
+   ],
+   "minPrice": 380,
+   "maxPrice": 1500
+  },
+  {
+   "id": "s9",
+   "name": "Paint Brush",
+   "brand": "ProTools",
+   "category": "Painting Tools",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1\"",
+     "price": 120
+    },
+    {
+     "size": "2\"",
+     "price": 180
+    },
+    {
+     "size": "3\"",
+     "price": 260
+    },
+    {
+     "size": "4\"",
+     "price": 340
+    }
+   ],
+   "minPrice": 120,
+   "maxPrice": 340
+  },
+  {
+   "id": "s10",
+   "name": "Paint Roller Set",
+   "brand": "ProTools",
+   "category": "Painting Tools",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "7\"",
+     "price": 650
+    },
+    {
+     "size": "9\"",
+     "price": 850
+    }
+   ],
+   "minPrice": 650,
+   "maxPrice": 850
+  },
+  {
+   "id": "s11",
+   "name": "Masking Tape",
+   "brand": "ProTools",
+   "category": "Painting Tools",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "24mm",
+     "price": 180
+    },
+    {
+     "size": "48mm",
+     "price": 320
+    }
+   ],
+   "minPrice": 180,
+   "maxPrice": 320
+  },
+  {
+   "id": "s12",
+   "name": "Sandpaper Sheet",
+   "brand": "ProTools",
+   "category": "Painting Tools",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "P80",
+     "price": 40
+    },
+    {
+     "size": "P120",
+     "price": 40
+    },
+    {
+     "size": "P240",
+     "price": 45
+    }
+   ],
+   "minPrice": 40,
+   "maxPrice": 45
+  },
+  {
+   "id": "s13",
+   "name": "Cement",
+   "brand": "BuildRight",
+   "category": "Building Materials",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "50kg",
+     "price": 780
+    }
+   ],
+   "minPrice": 780,
+   "maxPrice": 780
+  },
+  {
+   "id": "s14",
+   "name": "Wall Filler",
+   "brand": "BuildRight",
+   "category": "Building Materials",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20kg",
+     "price": 1650
+    },
+    {
+     "size": "5kg",
+     "price": 520
+    }
+   ],
+   "minPrice": 520,
+   "maxPrice": 1650
+  },
+  {
+   "id": "s15",
+   "name": "Tile Adhesive",
+   "brand": "BuildRight",
+   "category": "Building Materials",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "20kg",
+     "price": 950
+    }
+   ],
+   "minPrice": 950,
+   "maxPrice": 950
+  },
+  {
+   "id": "s16",
+   "name": "Waterproof Sealant",
+   "brand": "BuildRight",
+   "category": "Building Materials",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "5L",
+     "price": 2900
+    },
+    {
+     "size": "1L",
+     "price": 780
+    }
+   ],
+   "minPrice": 780,
+   "maxPrice": 2900
+  },
+  {
+   "id": "s17",
+   "name": "Wire Nails",
+   "brand": "Generic",
+   "category": "Hardware",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1kg 2\"",
+     "price": 250
+    },
+    {
+     "size": "1kg 3\"",
+     "price": 240
+    },
+    {
+     "size": "1kg 4\"",
+     "price": 240
+    }
+   ],
+   "minPrice": 240,
+   "maxPrice": 250
+  },
+  {
+   "id": "s18",
+   "name": "Wood Screws (box of 100)",
+   "brand": "Generic",
+   "category": "Hardware",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "25mm",
+     "price": 220
+    },
+    {
+     "size": "40mm",
+     "price": 280
+    }
+   ],
+   "minPrice": 220,
+   "maxPrice": 280
+  },
+  {
+   "id": "s19",
+   "name": "Padlock",
+   "brand": "Solex",
+   "category": "Hardware",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "40mm",
+     "price": 450
+    },
+    {
+     "size": "50mm",
+     "price": 650
+    },
+    {
+     "size": "60mm",
+     "price": 900
+    }
+   ],
+   "minPrice": 450,
+   "maxPrice": 900
+  },
+  {
+   "id": "s20",
+   "name": "Door Hinges (pair)",
+   "brand": "Generic",
+   "category": "Hardware",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "3\"",
+     "price": 180
+    },
+    {
+     "size": "4\"",
+     "price": 240
+    }
+   ],
+   "minPrice": 180,
+   "maxPrice": 240
+  },
+  {
+   "id": "s21",
+   "name": "Claw Hammer",
+   "brand": "ProTools",
+   "category": "Hardware",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "16oz",
+     "price": 750
+    }
+   ],
+   "minPrice": 750,
+   "maxPrice": 750
+  },
+  {
+   "id": "s22",
+   "name": "PVC Pipe",
+   "brand": "AquaFlow",
+   "category": "Plumbing",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1/2\" \u00d7 6m",
+     "price": 420
+    },
+    {
+     "size": "1\" \u00d7 6m",
+     "price": 780
+    }
+   ],
+   "minPrice": 420,
+   "maxPrice": 780
+  },
+  {
+   "id": "s23",
+   "name": "Ball Valve",
+   "brand": "AquaFlow",
+   "category": "Plumbing",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "1/2\"",
+     "price": 350
+    },
+    {
+     "size": "3/4\"",
+     "price": 480
+    }
+   ],
+   "minPrice": 350,
+   "maxPrice": 480
+  },
+  {
+   "id": "s24",
+   "name": "Kitchen Tap",
+   "brand": "AquaFlow",
+   "category": "Plumbing",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Chrome",
+     "price": 1850
+    }
+   ],
+   "minPrice": 1850,
+   "maxPrice": 1850
+  },
+  {
+   "id": "s25",
+   "name": "PTFE Tape",
+   "brand": "AquaFlow",
+   "category": "Plumbing",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Roll",
+     "price": 60
+    }
+   ],
+   "minPrice": 60,
+   "maxPrice": 60
+  },
+  {
+   "id": "s26",
+   "name": "LED Bulb",
+   "brand": "Brite",
+   "category": "Electrical",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "9W",
+     "price": 220
+    },
+    {
+     "size": "15W",
+     "price": 320
+    }
+   ],
+   "minPrice": 220,
+   "maxPrice": 320
+  },
+  {
+   "id": "s27",
+   "name": "Extension Cable",
+   "brand": "Brite",
+   "category": "Electrical",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "4-way 3m",
+     "price": 1150
+    }
+   ],
+   "minPrice": 1150,
+   "maxPrice": 1150
+  },
+  {
+   "id": "s28",
+   "name": "Twin & Earth Cable",
+   "brand": "Brite",
+   "category": "Electrical",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "2.5mm per m",
+     "price": 95
+    }
+   ],
+   "minPrice": 95,
+   "maxPrice": 95
+  },
+  {
+   "id": "s29",
+   "name": "Switch Socket",
+   "brand": "Brite",
+   "category": "Electrical",
+   "description": "",
+   "image": null,
+   "sku": "",
+   "inStock": true,
+   "stockQty": null,
+   "featured": false,
+   "variants": [
+    {
+     "size": "Single",
+     "price": 280
+    },
+    {
+     "size": "Double",
+     "price": 420
+    }
+   ],
+   "minPrice": 280,
+   "maxPrice": 420
+  }
+ ],
+ "updatedAt": "2026-01-01T00:00:00Z",
+ "_meta": {
+  "source": "Breon POS sample catalogue"
+ }
+}

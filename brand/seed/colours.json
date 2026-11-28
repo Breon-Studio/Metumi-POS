@@ -1,0 +1,226 @@
+[
+ {
+  "chart": "breon",
+  "family": "Whites & Creams",
+  "name": "Chalk",
+  "code": "BR-101",
+  "hex": "#F8F8F7"
+ },
+ {
+  "chart": "breon",
+  "family": "Whites & Creams",
+  "name": "Linen",
+  "code": "BR-102",
+  "hex": "#F2F1ED"
+ },
+ {
+  "chart": "breon",
+  "family": "Whites & Creams",
+  "name": "Ivory",
+  "code": "BR-103",
+  "hex": "#EDEBE8"
+ },
+ {
+  "chart": "breon",
+  "family": "Whites & Creams",
+  "name": "Morning Mist",
+  "code": "BR-104",
+  "hex": "#F3F3F1"
+ },
+ {
+  "chart": "breon",
+  "family": "Neutrals",
+  "name": "Sand Dune",
+  "code": "BR-105",
+  "hex": "#D1CCC7"
+ },
+ {
+  "chart": "breon",
+  "family": "Neutrals",
+  "name": "Clay",
+  "code": "BR-106",
+  "hex": "#BAADA1"
+ },
+ {
+  "chart": "breon",
+  "family": "Neutrals",
+  "name": "Cocoa",
+  "code": "BR-107",
+  "hex": "#9A8A7E"
+ },
+ {
+  "chart": "breon",
+  "family": "Neutrals",
+  "name": "Slate",
+  "code": "BR-108",
+  "hex": "#999EA3"
+ },
+ {
+  "chart": "breon",
+  "family": "Neutrals",
+  "name": "Charcoal",
+  "code": "BR-109",
+  "hex": "#737373"
+ },
+ {
+  "chart": "breon",
+  "family": "Blues",
+  "name": "Sky",
+  "code": "BR-110",
+  "hex": "#CBDBE6"
+ },
+ {
+  "chart": "breon",
+  "family": "Blues",
+  "name": "Coastal",
+  "code": "BR-111",
+  "hex": "#90B2D5"
+ },
+ {
+  "chart": "breon",
+  "family": "Blues",
+  "name": "Harbour",
+  "code": "BR-112",
+  "hex": "#4D82CB"
+ },
+ {
+  "chart": "breon",
+  "family": "Blues",
+  "name": "Navy",
+  "code": "BR-113",
+  "hex": "#2952A3"
+ },
+ {
+  "chart": "breon",
+  "family": "Blues",
+  "name": "Midnight",
+  "code": "BR-114",
+  "hex": "#202D6F"
+ },
+ {
+  "chart": "breon",
+  "family": "Greens",
+  "name": "Mint",
+  "code": "BR-115",
+  "hex": "#C8DFC3"
+ },
+ {
+  "chart": "breon",
+  "family": "Greens",
+  "name": "Sage",
+  "code": "BR-116",
+  "hex": "#87C587"
+ },
+ {
+  "chart": "breon",
+  "family": "Greens",
+  "name": "Forest",
+  "code": "BR-117",
+  "hex": "#49AB6A"
+ },
+ {
+  "chart": "breon",
+  "family": "Greens",
+  "name": "Pine",
+  "code": "BR-118",
+  "hex": "#2D7652"
+ },
+ {
+  "chart": "breon",
+  "family": "Greens",
+  "name": "Olive",
+  "code": "BR-119",
+  "hex": "#94BA5E"
+ },
+ {
+  "chart": "breon",
+  "family": "Yellows",
+  "name": "Butter",
+  "code": "BR-120",
+  "hex": "#F2E9C0"
+ },
+ {
+  "chart": "breon",
+  "family": "Yellows",
+  "name": "Sunflower",
+  "code": "BR-121",
+  "hex": "#F0D775"
+ },
+ {
+  "chart": "breon",
+  "family": "Yellows",
+  "name": "Mustard",
+  "code": "BR-122",
+  "hex": "#EFC139"
+ },
+ {
+  "chart": "breon",
+  "family": "Yellows",
+  "name": "Ochre",
+  "code": "BR-123",
+  "hex": "#E9A60C"
+ },
+ {
+  "chart": "breon",
+  "family": "Reds & Oranges",
+  "name": "Peach",
+  "code": "BR-124",
+  "hex": "#E8BEB0"
+ },
+ {
+  "chart": "breon",
+  "family": "Reds & Oranges",
+  "name": "Terracotta",
+  "code": "BR-125",
+  "hex": "#DD745F"
+ },
+ {
+  "chart": "breon",
+  "family": "Reds & Oranges",
+  "name": "Brick",
+  "code": "BR-126",
+  "hex": "#D03325"
+ },
+ {
+  "chart": "breon",
+  "family": "Reds & Oranges",
+  "name": "Oxblood",
+  "code": "BR-127",
+  "hex": "#A11717"
+ },
+ {
+  "chart": "breon",
+  "family": "Reds & Oranges",
+  "name": "Tangerine",
+  "code": "BR-128",
+  "hex": "#E87D30"
+ },
+ {
+  "chart": "breon",
+  "family": "Purples & Pinks",
+  "name": "Blush",
+  "code": "BR-129",
+  "hex": "#E3BFD1"
+ },
+ {
+  "chart": "breon",
+  "family": "Purples & Pinks",
+  "name": "Rose",
+  "code": "BR-130",
+  "hex": "#CE7EB3"
+ },
+ {
+  "chart": "breon",
+  "family": "Purples & Pinks",
+  "name": "Lavender",
+  "code": "BR-131",
+  "hex": "#A575BD"
+ },
+ {
+  "chart": "breon",
+  "family": "Purples & Pinks",
+  "name": "Plum",
+  "code": "BR-132",
+  "hex": "#663D8F"
+ }
+]

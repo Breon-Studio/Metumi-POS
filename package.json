@@ -1,0 +1,47 @@
+{
+  "name": "breon-pos",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx scripts/brand.ts && next dev",
+    "build": "tsx scripts/brand.ts && next build",
+    "brand": "tsx scripts/brand.ts",
+    "start": "next start",
+    "lint": "eslint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "db:seed:ci": "tsx scripts/seed.ts",
+    "vercel-build": "tsx scripts/brand.ts && drizzle-kit migrate && tsx scripts/seed.ts && tsx --conditions=react-server scripts/demo-data.ts && next build",
+    "demo:load": "tsx --conditions=react-server --env-file=.env.local scripts/demo-data.ts load",
+    "demo:clear": "tsx --conditions=react-server --env-file=.env.local scripts/demo-data.ts clear"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/dm-serif-display": "^5.3.0",
+    "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}

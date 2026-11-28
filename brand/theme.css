@@ -1,0 +1,25 @@
+/* Brand tokens for the screens (Tailwind @theme). Keep the Excel colours in brand.ts in step with these.
+   Token names are fixed (the core uses them); only the values change per business:
+     brand-*            primary colour: main buttons, selection, active states
+     gold / mblue       accent and secondary colours: highlights, badges, charts
+     cream / line       page background tint and borders
+     charcoal           text */
+@theme {
+  --color-brand-50: #eaf0fb;
+  --color-brand-100: #cfdcf5;
+  --color-brand-500: #5b80d6;
+  --color-brand-600: #2b59c3;
+  --color-brand-700: #1e428f;
+
+  --color-gold: #f2a93b;
+  --color-gold-dark: #c98419;
+  --color-mblue: #139a8e;
+  --color-mblue-dark: #0e7369;
+
+  --color-cream: #f7f8fa;
+  --color-line: #e5e8ec;
+  --color-charcoal: #1b1f24;
+
+  --font-sans: "DM Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+}
