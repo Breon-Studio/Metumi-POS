@@ -106,7 +106,9 @@ type Sku = {
   brandId: number | null;
   categoryId: number | null;
   product: string;
+  /** shown name (e.g. "DuraCoat"); rawBrand is the catalogue name (e.g. "Basco") */
   brand: string;
+  rawBrand: string;
   category: string;
   tintMode: string;
   chart: string | null;
@@ -145,7 +147,7 @@ function costFactor(category: string, label: string): number {
 async function loadCatalogue(): Promise<Sku[]> {
   const rows = (
     await db.execute(sql`
-      select k.id, k.product_id, p.brand_id, p.category_id, p.name product, coalesce(br.display_name, br.name, '') brand, coalesce(c.name,'') category,
+      select k.id, k.product_id, p.brand_id, p.category_id, p.name product, coalesce(br.display_name, br.name, '') brand, coalesce(br.name, '') raw_brand, coalesce(c.name,'') category,
              p.tint_mode, coalesce(p.chart_id, br.chart_id) chart, k.label, k.pack_unit, k.base_id, b.name base_name,
              coalesce(b.tier, 0) base_tier, coalesce(b.sell_untinted, true) sell_untinted,
              (select count(*) from product_bases pb where pb.product_id = p.id) > 1 multi_base,
@@ -169,6 +171,7 @@ async function loadCatalogue(): Promise<Sku[]> {
       categoryId: r.category_id == null ? null : Number(r.category_id),
       product: String(r.product),
       brand: String(r.brand),
+      rawBrand: String(r.raw_brand),
       category,
       tintMode: String(r.tint_mode),
       chart: (r.chart as string) ?? null,
@@ -289,11 +292,14 @@ async function demoPricing(skus: Sku[], adminId: number) {
   await chunked([...tiers.entries()].flatMap(([skuId, ts]) => ts.map((t) => ({ skuId, minQty: t.minQty, price: t.price }))), 500, (c) => db.insert(s.skuPriceTiers).values(c));
 
   const D = DEMO.deals;
-  const brandIds = (await db.execute(sql`select id from brands where name = any(${`{${D.current.brands.map((b) => `"${b}"`).join(",")}}`}::text[])`)).rows.map((r) => Number((r as { id: number }).id));
+  // brand/demo.ts may use catalogue or shown names; a name that matches nothing is a config error, not "everything"
+  const brandIds = (await db.execute(sql`select id from brands where name in ${D.current.brands} or display_name in ${D.current.brands}`)).rows.map((r) => Number((r as { id: number }).id));
+  if (!brandIds.length) throw new Error(`brand/demo.ts deals.current.brands: no brand called ${D.current.brands.join(" or ")}`);
   const [tools] = (await db.execute(sql`select id from categories where name = ${D.past.category}`)).rows as { id: number }[];
+  if (!tools) throw new Error(`brand/demo.ts deals.past.category: no category called ${D.past.category}`);
   const rows: (typeof s.deals.$inferInsert)[] = [
-    { name: D.past.name, badge: D.past.badge, description: D.past.description, startsAt: dayStartUtc(-20), endsAt: dayStartUtc(-13), inStore: true, onWeb: false, kind: "percent", value: D.past.percent, scope: tools ? "categories" : "all", targetIds: tools ? [Number(tools.id)] : [] },
-    { name: D.current.name, badge: D.current.badge, description: D.current.description, startsAt: dayStartUtc(-1), endsAt: new Date(dayStartUtc(3).getTime() - 60_000), inStore: true, onWeb: true, kind: "percent", value: D.current.percent, scope: brandIds.length ? "brands" : "all", targetIds: brandIds },
+    { name: D.past.name, badge: D.past.badge, description: D.past.description, startsAt: dayStartUtc(-20), endsAt: dayStartUtc(-13), inStore: true, onWeb: false, kind: "percent", value: D.past.percent, scope: "categories", targetIds: [Number(tools.id)] },
+    { name: D.current.name, badge: D.current.badge, description: D.current.description, startsAt: dayStartUtc(-1), endsAt: new Date(dayStartUtc(3).getTime() - 60_000), inStore: true, onWeb: true, kind: "percent", value: D.current.percent, scope: "brands", targetIds: brandIds },
     { name: D.upcoming.name, badge: D.upcoming.badge, description: D.upcoming.description, startsAt: dayStartUtc(17), endsAt: dayStartUtc(33), inStore: true, onWeb: true, kind: "percent", value: D.upcoming.percent, scope: "all", targetIds: [] },
   ];
   const inserted = await db.insert(s.deals).values(rows.map((r) => ({ ...r, createdBy: adminId, createdAt: dayStartUtc(-25) }))).returning();
@@ -459,7 +465,7 @@ async function loadDemo() {
   await db.insert(s.suppliers).values(DEMO.otherSuppliers.map((x) => ({ ...x, phone: newPhone(), createdAt: dayStartUtc(-DAYS - (x.active === false ? 200 : 60)) })));
   const fallback = Math.max(0, SUPPLIERS.findIndex((x) => !x.brands.length));
   const supplierFor = (k: Sku) => {
-    const i = SUPPLIERS.findIndex((x) => x.brands.includes(k.brand));
+    const i = SUPPLIERS.findIndex((x) => x.brands.includes(k.brand) || x.brands.includes(k.rawBrand));
     return String(i >= 0 ? i : fallback);
   };
 
