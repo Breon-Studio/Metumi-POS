@@ -6,6 +6,8 @@ import { setRule } from "./actions";
 import { suggestTier } from "@/lib/tint";
 import { BRAND, chartLabel } from "@brand/brand";
 
+export const metadata = { title: "Tint formulas" };
+
 export default async function ColoursPage(props: PageProps<"/admin/colours">) {
   const q = String((await props.searchParams).q ?? "").trim();
   const [counts] = (

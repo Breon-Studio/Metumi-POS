@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { oldestUnpaidSql } from "./credit-age";
 
 const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)).rows as T[];
 
@@ -51,4 +52,18 @@ export async function topTints(days = 30) {
     where l.colour_code is not null and l.colour_chart is not null and s.status in ('completed','fulfilled','open','confirmed')
       and s.sold_at > now() - (${days}::int * interval '1 day')
     group by 1,2,3,4 order by litres desc limit 10`);
+}
+
+/** The dashboard's "money and stock" figures: credit, stock value and the latest stock take. */
+export async function dashboardTotals() {
+  const [credit] = await rows<{ owed: number; customers: number; old: number }>(sql`
+    with b as (select customer_id, sum(amount) balance from customer_ledger group by 1 having sum(amount) > 0)
+    select coalesce(sum(balance), 0)::int owed, count(*)::int customers,
+           count(*) filter (where ${oldestUnpaidSql(sql`b.customer_id`)} < now() - interval '30 days')::int old
+    from b`);
+  const [stock] = await rows<{ value: number }>(sql`
+    select coalesce(sum(l.qty * k.cost), 0)::int value from stock_levels l join skus k on k.id = l.sku_id where l.qty > 0`);
+  const [take] = await rows<{ id: number; name: string; status: string; at: string }>(sql`
+    select id, name, status, coalesce(posted_at, started_at) at from stock_takes where status <> 'cancelled' order by started_at desc limit 1`);
+  return { credit, stockValue: stock.value, lastTake: take ?? null };
 }

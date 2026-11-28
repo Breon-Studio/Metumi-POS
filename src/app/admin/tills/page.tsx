@@ -5,6 +5,8 @@ import { currentTerminal } from "@/server/terminal";
 import { RegisterButton } from "./RegisterButton";
 import { addTerminal } from "./actions";
 
+export const metadata = { title: "Tills" };
+
 export default async function TillsPage() {
   const [tills, locations, here] = await Promise.all([
     db.select({ t: s.terminals, loc: s.locations.name }).from(s.terminals).innerJoin(s.locations, eq(s.locations.id, s.terminals.locationId)),

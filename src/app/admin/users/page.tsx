@@ -4,6 +4,8 @@ import { Card, PageHeader, btn, input, td, th } from "@/components/ui";
 import { requireUser } from "@/server/auth";
 import { addUser, updateUser } from "./actions";
 
+export const metadata = { title: "Users" };
+
 export default async function UsersPage() {
   const me = await requireUser(["admin", "manager"]);
   const users = await db.select().from(s.users).orderBy(asc(s.users.name));

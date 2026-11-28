@@ -6,6 +6,8 @@ import { kes } from "@/lib/units";
 import { dealState, dealStats, fmtWhen, ruleText, scopeText } from "@/server/deals";
 import { toDealRule } from "@/server/pricing";
 
+export const metadata = { title: "Deals" };
+
 const STATE: Record<string, string> = {
   live: "bg-brand-600 text-white",
   scheduled: "bg-mblue/10 text-mblue",

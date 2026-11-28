@@ -6,6 +6,8 @@ import { kes } from "@/lib/units";
 import { StockFilters } from "./StockFilters";
 import { SORTS } from "./sorts";
 
+export const metadata = { title: "Stock levels" };
+
 type Row = {
   sku_id: number;
   code: string;

@@ -7,6 +7,8 @@ import { displayPhone } from "@/server/customers";
 import { oldestUnpaidSql } from "@/server/credit-age";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "Credit tracker" };
+
 type Row = {
   id: number;
   name: string;

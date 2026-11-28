@@ -3,6 +3,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { LinkBtn, PageHeader, btnGhost, input, td, th } from "@/components/ui";
 
+export const metadata = { title: "Products" };
+
 type Row = { id: number; web_id: string | null; name: string; brand: string | null; category: string | null; tint_mode: string; bases: string | null; skus: number; active: boolean; web_visible: boolean };
 
 export default async function ProductsPage(props: PageProps<"/admin/products">) {

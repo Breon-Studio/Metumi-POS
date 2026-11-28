@@ -6,6 +6,8 @@ import { Card, PageHeader, btn, btnGhost, input, th } from "@/components/ui";
 import { ProductForm } from "../ProductForm";
 import { addBase, addSize, setSizePrice, setTiers, updateBase, updateProduct, updateSku } from "../actions";
 
+export const metadata = { title: "Product" };
+
 export default async function ProductPage(props: PageProps<"/admin/products/[id]">) {
   const id = Number((await props.params).id);
   if (!Number.isInteger(id)) notFound();

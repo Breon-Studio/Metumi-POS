@@ -5,6 +5,8 @@ import { Card, PageHeader, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
 import { confirmManualPayment } from "../sales/actions";
 
+export const metadata = { title: "M-Pesa check" };
+
 type Row = { id: number; sale_id: string; number: string; reference: string; amount: number; created_at: string; cashier: string | null };
 
 export default async function PaymentsPage() {

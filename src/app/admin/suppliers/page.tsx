@@ -6,6 +6,8 @@ import { addSupplier } from "./actions";
 import { displayPhone } from "@/server/customers";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "Suppliers" };
+
 const fmt = (d: Date | null) => (d ? d.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
 export default async function SuppliersPage(props: PageProps<"/admin/suppliers">) {

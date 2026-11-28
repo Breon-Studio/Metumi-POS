@@ -8,6 +8,8 @@ import { fmtDay, listBatches } from "@/server/batches";
 import { writeOffBatch } from "../../actions";
 import { ExpiryChip } from "../../ExpiryChip";
 
+export const metadata = { title: "Batch" };
+
 const REASON: Record<string, string> = {
   receive: "Received", opening: "Opening stock", sale: "Till sale", web_order: "Web order", sale_void: "Sale voided: back in",
   web_order_cancel: "Web order cancelled: back in", count: "Stock take", adjustment: "Correction", damage: "Damaged", expired: "Expired: written off", return: "Customer return",

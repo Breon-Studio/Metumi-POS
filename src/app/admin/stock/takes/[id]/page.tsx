@@ -8,6 +8,8 @@ import { takeLines, takeTotals } from "@/server/stock-take";
 import { fmtDay } from "@/server/batches";
 import { cancelTakeAction, postTakeAction } from "../actions";
 
+export const metadata = { title: "Stock take" };
+
 const n = (x: number | null) => (x == null ? "—" : x.toLocaleString("en-KE", { maximumFractionDigits: 2 }));
 
 export default async function TakePage(props: PageProps<"/admin/stock/takes/[id]">) {

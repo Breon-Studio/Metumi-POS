@@ -2,6 +2,8 @@ import { Card, PageHeader } from "@/components/ui";
 import { ProductForm } from "../ProductForm";
 import { createProduct } from "../actions";
 
+export const metadata = { title: "New product" };
+
 export default function NewProduct() {
   return (
     <>
