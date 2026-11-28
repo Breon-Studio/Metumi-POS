@@ -6,6 +6,8 @@ import { kes } from "@/lib/units";
 import { displayPhone } from "@/server/customers";
 import { addCustomer } from "./actions";
 
+export const metadata = { title: "Customers" };
+
 type Row = {
   id: number;
   name: string;

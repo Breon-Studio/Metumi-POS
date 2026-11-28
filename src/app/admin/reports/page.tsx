@@ -5,6 +5,8 @@ import { todayInNairobi } from "@/lib/dates";
 import { kes } from "@/lib/units";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "Reports" };
+
 const shift = (iso: string, days: number) => {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);

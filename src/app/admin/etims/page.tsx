@@ -8,6 +8,8 @@ import { etimsCounts } from "@/server/etims";
 import { retryAllEtims } from "./actions";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "KRA eTIMS" };
+
 type Row = { id: string; number: string; sold_at: string; total: number; etims_status: string; etims_error: string | null; etims_attempts: number };
 
 export default async function EtimsPage() {

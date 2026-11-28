@@ -5,6 +5,8 @@ import { expiryState, fmtDay, listBatches, untrackedStock } from "@/server/batch
 import { writeOffBatch } from "../actions";
 import { ExpiryChip } from "../ExpiryChip";
 
+export const metadata = { title: "Shelf life" };
+
 const VIEWS = [
   ["attention", "Needs attention"],
   ["expired", "Expired"],

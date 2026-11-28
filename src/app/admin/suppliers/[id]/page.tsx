@@ -10,6 +10,8 @@ import { displayPhone } from "@/server/customers";
 import { adjustSupplier, paySupplier, removeSupplier, restoreSupplier, updateSupplier } from "../actions";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "Supplier" };
+
 const fmt = (d: Date | string | null) => (d ? new Date(d).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" }) : "—");
 const KIND: Record<string, string> = { invoice: "Delivery", payment: "Payment", adjustment: "Adjustment" };
 

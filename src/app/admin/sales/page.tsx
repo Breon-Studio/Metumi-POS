@@ -5,6 +5,8 @@ import { PageHeader, StatusPill, btnGhost, input, td, th } from "@/components/ui
 import { kes } from "@/lib/units";
 import { todayInNairobi } from "@/lib/dates";
 
+export const metadata = { title: "Sales" };
+
 type Row = { id: string; number: string; channel: string; status: string; sold_at: string; total: number; cashier: string | null; customer: string | null; methods: string | null; stock_warning: boolean; etims_status: string };
 
 export default async function SalesPage(props: PageProps<"/admin/sales">) {

@@ -5,6 +5,8 @@ import { PageHeader, StatusPill, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
 import { BRAND } from "@brand/brand";
 
+export const metadata = { title: "Web orders" };
+
 type Row = { id: string; number: string; status: string; sold_at: string; total: number; paid: number; customer_name: string; customer_phone: string; items: number };
 
 export default async function OrdersPage(props: PageProps<"/admin/orders">) {

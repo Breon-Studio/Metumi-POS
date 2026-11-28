@@ -5,6 +5,8 @@ import { Card, PageHeader, btn, input, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
 import { startTakeAction } from "./actions";
 
+export const metadata = { title: "Stock takes" };
+
 const STATUS: Record<string, string> = { counting: "bg-gold text-charcoal", posted: "bg-emerald-100 text-emerald-800", cancelled: "bg-stone-200 text-stone-600" };
 
 export default async function TakesPage() {

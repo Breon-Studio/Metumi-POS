@@ -10,6 +10,8 @@ import { oldestUnpaidSql } from "@/server/credit-age";
 import { adjustBalance, updateCustomer } from "../actions";
 import { RepaymentForm } from "./RepaymentForm";
 
+export const metadata = { title: "Customer" };
+
 const KIND: Record<string, string> = { charge: "Bought on credit", payment: "Payment", adjustment: "Adjustment" };
 const fmtDate = (d: Date | string) => new Date(d).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
 

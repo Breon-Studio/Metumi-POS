@@ -7,6 +7,8 @@ import Link from "next/link";
 import { recordOrderPayment, retryEtims, setOrderStatus, voidSaleAction } from "../actions";
 import { chartLabel } from "@brand/brand";
 
+export const metadata = { title: "Sale" };
+
 
 export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) {
   const { id } = await props.params;

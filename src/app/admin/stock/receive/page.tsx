@@ -4,6 +4,8 @@ import { PageHeader } from "@/components/ui";
 import { ReceiveForm } from "./ReceiveForm";
 import { supplierSummaries } from "@/server/suppliers";
 
+export const metadata = { title: "Receive stock" };
+
 export default async function ReceivePage() {
   const locations = await db.select({ id: s.locations.id, name: s.locations.name }).from(s.locations).where(eq(s.locations.active, true));
   const suppliers = (await supplierSummaries()).map((x) => ({ id: x.id, name: x.name, termsDays: x.termsDays, owed: x.owed, overdue: x.overdue }));

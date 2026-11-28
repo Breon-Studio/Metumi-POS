@@ -8,6 +8,8 @@ import { kes } from "@/lib/units";
 import { fmtDay, listBatches } from "@/server/batches";
 import { ExpiryChip } from "../ExpiryChip";
 
+export const metadata = { title: "Stock item" };
+
 const REASON: Record<string, string> = {
   opening: "Opening", receive: "Received", sale: "Till sale", sale_void: "Sale voided", web_order: "Web order",
   web_order_cancel: "Web order cancelled", adjustment: "Adjustment", count: "Stock take", transfer_in: "Transfer in",

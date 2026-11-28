@@ -10,6 +10,8 @@ import { DealForm } from "../DealForm";
 import { formProps } from "../form-data";
 import { deleteDeal, duplicateDeal, endDealNow, setDealActive } from "../actions";
 
+export const metadata = { title: "Deal" };
+
 const LABEL = { live: "Live now", scheduled: "Coming up", paused: "Paused", ended: "Ended" } as const;
 
 export default async function DealPage(props: PageProps<"/admin/deals/[id]">) {

@@ -6,6 +6,8 @@ import { toLocal } from "@/server/deals";
 import { DealForm } from "../DealForm";
 import { blankDraft, formProps } from "../form-data";
 
+export const metadata = { title: "New deal" };
+
 export default async function NewDealPage(props: PageProps<"/admin/deals/new">) {
   const sp = await props.searchParams;
   const draft = blankDraft();
