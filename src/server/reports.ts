@@ -48,7 +48,7 @@ export async function topTints(days = 30) {
     select colour_chart chart, colour_code code, colour_name name, colour_hex hex, count(*)::int n,
            coalesce(sum(l.qty * case k.pack_unit when 'L' then k.pack_qty when 'ml' then k.pack_qty/1000 else 0 end),0)::float litres
     from sale_lines l join sales s on s.id=l.sale_id join skus k on k.id=l.sku_id
-    where l.colour_code is not null and l.colour_chart in ('crown','duracoat') and s.status in ('completed','fulfilled','open','confirmed')
+    where l.colour_code is not null and l.colour_chart is not null and s.status in ('completed','fulfilled','open','confirmed')
       and s.sold_at > now() - (${days}::int * interval '1 day')
     group by 1,2,3,4 order by litres desc limit 10`);
 }

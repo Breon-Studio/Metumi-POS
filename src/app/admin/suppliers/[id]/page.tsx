@@ -8,6 +8,7 @@ import { todayInNairobi } from "@/lib/dates";
 import { ageInvoices, SUPPLIER_PAY_METHODS, supplierSummaries } from "@/server/suppliers";
 import { displayPhone } from "@/server/customers";
 import { adjustSupplier, paySupplier, removeSupplier, restoreSupplier, updateSupplier } from "../actions";
+import { BRAND } from "@brand/brand";
 
 const fmt = (d: Date | string | null) => (d ? new Date(d).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" }) : "—");
 const KIND: Record<string, string> = { invoice: "Delivery", payment: "Payment", adjustment: "Adjustment" };
@@ -54,7 +55,7 @@ export default async function SupplierPage(props: PageProps<"/admin/suppliers/[i
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Metumi owes" value={<span className={owed > 0 ? "text-brand-700" : ""}>{kes(owed)}</span>} sub={sup.termsDays ? `${sup.termsDays}-day terms` : "Pays on delivery"} />
+        <Stat label={`${BRAND.shortName} owes`} value={<span className={owed > 0 ? "text-brand-700" : ""}>{kes(owed)}</span>} sub={sup.termsDays ? `${sup.termsDays}-day terms` : "Pays on delivery"} />
         <Stat label="Overdue" value={<span className={(summary?.overdue ?? 0) > 0 ? "text-brand-700" : ""}>{kes(summary?.overdue ?? 0)}</span>} sub={summary?.oldestDue && owed > 0 ? `oldest due ${fmt(summary.oldestDue)}` : undefined} />
         <Stat label="Bought, last 30 days" value={kes(summary?.bought30 ?? 0)} sub={`${deliveries.rows.length} deliveries in total`} />
         <Stat label="Paid, last 30 days" value={kes(summary?.paid30 ?? 0)} sub={summary?.lastDelivery ? `last delivery ${fmt(summary.lastDelivery)}` : undefined} />

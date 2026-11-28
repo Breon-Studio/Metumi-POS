@@ -113,7 +113,7 @@ export async function paySupplier(formData: FormData) {
   revalidatePath("/admin/suppliers");
 }
 
-/** Credit note (returned goods, price correction) or an opening balance. Positive = Metumi owes more. */
+/** Credit note (returned goods, price correction) or an opening balance. Positive = the business owes more. */
 export async function adjustSupplier(formData: FormData) {
   const u = await manager();
   const f = z

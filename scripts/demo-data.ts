@@ -16,6 +16,8 @@ import { sql } from "drizzle-orm";
 import { db, pool, schema as s } from "../src/db";
 import { suggestTier } from "../src/lib/tint";
 import { hashSecret } from "../src/lib/auth-crypto";
+import { DEMO, type DemoCustomer as BrandDemoCustomer } from "../brand/demo";
+import { BRAND } from "../brand/brand";
 import { priceLines, type DealRule, type PriceTier } from "../src/lib/pricing";
 // server modules need: tsx --conditions=react-server (see package.json)
 import { postTake, recordCount, startTake, takeLines } from "../src/server/stock-take";
@@ -66,46 +68,9 @@ const weekday = (offset: number) => new Date(dayStartUtc(offset).getTime() + EAT
 /* ------------------------------------------------------------------ */
 /* invented people                                                     */
 /* ------------------------------------------------------------------ */
-type DemoCustomer = {
-  name: string;
-  company?: string;
-  kind: "contractor" | "painter" | "home";
-  pays: "mpesa" | "cash" | "card" | "credit";
-  creditLimit?: number;
-  freq: number; // relative visit frequency
-  id?: number;
-  phone?: string;
-  /** keeps a debt unpaid so the credit tracker shows ageing */
-  neverRepays?: boolean;
-  openingBalance?: number;
-};
-const CUSTOMERS: DemoCustomer[] = [
-  { name: "Joseph Kamau", company: "Kamau Builders", kind: "contractor", pays: "credit", creditLimit: 150000, freq: 9 },
-  { name: "Esther Wanjiku", company: "Wanjiku Interiors", kind: "contractor", pays: "credit", creditLimit: 80000, freq: 7 },
-  { name: "Brian Otieno", company: "Otieno & Sons Construction", kind: "contractor", pays: "credit", creditLimit: 60000, freq: 6 },
-  { name: "Samuel Kiptoo", company: "Rift Valley Contractors", kind: "contractor", pays: "credit", creditLimit: 50000, freq: 5 },
-  { name: "Faith Achieng", company: "Hilltop Apartments", kind: "contractor", pays: "credit", creditLimit: 40000, freq: 2, neverRepays: true, openingBalance: 18500 },
-  { name: "David Mwangi", company: "Mwangi Painters", kind: "contractor", pays: "mpesa", freq: 6 },
-  { name: "John Mutua", kind: "painter", pays: "mpesa", freq: 5 },
-  { name: "Peter Njoroge", kind: "painter", pays: "cash", freq: 4 },
-  { name: "Kevin Ouma", kind: "painter", pays: "mpesa", freq: 4 },
-  { name: "Moses Wekesa", kind: "painter", pays: "cash", freq: 3 },
-  { name: "Daniel Kiprono", kind: "painter", pays: "mpesa", creditLimit: 15000, freq: 3 },
-  { name: "Mary Wanjiru", kind: "home", pays: "mpesa", freq: 2 },
-  { name: "Grace Muthoni", kind: "home", pays: "card", freq: 1.5 },
-  { name: "Ann Atieno", kind: "home", pays: "mpesa", freq: 1.5 },
-  { name: "Lucy Nyambura", kind: "home", pays: "mpesa", freq: 1 },
-  { name: "James Karanja", kind: "home", pays: "cash", freq: 1 },
-  { name: "Francis Odhiambo", kind: "home", pays: "mpesa", freq: 1 },
-  { name: "Ruth Chebet", kind: "home", pays: "card", freq: 1 },
-  { name: "Alice Njeri", kind: "home", pays: "mpesa", freq: 1 },
-  { name: "Mercy Akinyi", kind: "home", pays: "mpesa", freq: 0.8 },
-  { name: "Paul Kariuki", kind: "home", pays: "cash", freq: 0.8 },
-  { name: "Stephen Maina", kind: "home", pays: "mpesa", freq: 0.8 },
-  { name: "Catherine Wairimu", kind: "home", pays: "card", freq: 0.6 },
-  { name: "Dennis Omondi", kind: "home", pays: "mpesa", freq: 0.6 },
-];
-const WEB_BUYERS = ["Irene Kendi", "Victor Mbugua", "Nancy Wambui", "Tom Kibet", "Joyce Nduta", "Eric Onyango"];
+type DemoCustomer = BrandDemoCustomer & { id?: number; phone?: string };
+const CUSTOMERS: DemoCustomer[] = DEMO.customers.map((c) => ({ ...c }));
+const WEB_BUYERS = DEMO.webBuyers;
 
 const usedPhones = new Set<string>();
 const newPhone = () => {
@@ -162,29 +127,17 @@ type Sku = {
 
 function productWeight(name: string, category: string): number {
   const n = name.toLowerCase();
-  if (/covermatt/.test(n)) return 10;
-  if (/vinyl silk|silk vinyl/.test(n)) return 8;
-  if (/vinyl matt/.test(n)) return 7;
-  if (/superfast/.test(n)) return 6;
-  if (/brush/.test(n)) return 6;
-  if (/roller|masking/.test(n)) return 5;
-  if (/silicon|ultraguard|rainshield/.test(n)) return 4;
-  if (/gloss|glow|eggshell/.test(n)) return 4;
-  if (/thinner|spirit|turpentine/.test(n)) return 4;
-  if (/undercoat|sealer|primer/.test(n)) return 3;
-  if (/skimcoat|walplast|filler|ruff/.test(n)) return 3;
-  if (/varnish|sanding|timberex/.test(n)) return 2;
-  if (category === "Accessories & Tools") return 2;
-  return 1;
+  for (const [re, w] of DEMO.popularity) if (re.test(n)) return w;
+  return DEMO.busyCategories.includes(category) ? 2 : 1;
 }
 function sizeWeight(label: string, contractor: boolean): number {
-  if (label === "20L") return contractor ? 6 : 1.2;
-  if (label === "4L") return contractor ? 3 : 5;
+  if (label === DEMO.bulkSizes.big) return contractor ? 6 : 1.2;
+  if (label === DEMO.bulkSizes.medium) return contractor ? 3 : 5;
   if (label === "1L") return contractor ? 1 : 4;
   return 2;
 }
 function costFactor(category: string, label: string): number {
-  if (category === "Accessories & Tools" || category === "Adhesives & Grouts") return 0.58 + rand() * 0.08;
+  if (DEMO.lowMarginCategories.includes(category)) return 0.58 + rand() * 0.08;
   if (category === "Thinners & Solvents") return 0.74 + rand() * 0.05;
   return (label === "20L" ? 0.73 : 0.75) + rand() * 0.06;
 }
@@ -328,19 +281,20 @@ async function demoPricing(skus: Sku[], adminId: number) {
   const tiers = new Map<number, PriceTier[]>();
   const step = (price: number, f: number) => roundTo(price * f, price > 2000 ? 50 : 10);
   for (const k of skus) {
-    if (k.tintMode === "none" && k.category !== "Interior Emulsion" && k.category !== "Exterior Paint") continue;
-    if (k.label === "20L") tiers.set(k.id, [{ minQty: 4, price: step(k.price, 0.95) }, { minQty: 10, price: step(k.price, 0.92) }]);
-    else if (k.label === "4L") tiers.set(k.id, [{ minQty: 6, price: step(k.price, 0.95) }]);
+    if (k.tintMode === "none" && !DEMO.bulkCategories.includes(k.category)) continue;
+    if (k.label === DEMO.bulkSizes.big) tiers.set(k.id, [{ minQty: 4, price: step(k.price, 0.95) }, { minQty: 10, price: step(k.price, 0.92) }]);
+    else if (k.label === DEMO.bulkSizes.medium) tiers.set(k.id, [{ minQty: 6, price: step(k.price, 0.95) }]);
   }
   for (const [skuId, ts] of tiers) for (const t of ts) if (t.price >= (skus.find((k) => k.id === skuId)?.price ?? 0)) tiers.delete(skuId);
   await chunked([...tiers.entries()].flatMap(([skuId, ts]) => ts.map((t) => ({ skuId, minQty: t.minQty, price: t.price }))), 500, (c) => db.insert(s.skuPriceTiers).values(c));
 
-  const brandIds = (await db.execute(sql`select id from brands where name in ('Crown', 'Basco')`)).rows.map((r) => Number((r as { id: number }).id));
-  const [tools] = (await db.execute(sql`select id from categories where name = 'Accessories & Tools'`)).rows as { id: number }[];
+  const D = DEMO.deals;
+  const brandIds = (await db.execute(sql`select id from brands where name = any(${`{${D.current.brands.map((b) => `"${b}"`).join(",")}}`}::text[])`)).rows.map((r) => Number((r as { id: number }).id));
+  const [tools] = (await db.execute(sql`select id from categories where name = ${D.past.category}`)).rows as { id: number }[];
   const rows: (typeof s.deals.$inferInsert)[] = [
-    { name: "Brush & roller week", badge: "TOOLS WEEK", description: "20% off brushes, rollers and trays", startsAt: dayStartUtc(-20), endsAt: dayStartUtc(-13), inStore: true, onWeb: false, kind: "percent", value: 20, scope: "categories", targetIds: tools ? [Number(tools.id)] : [] },
-    { name: "Black Friday weekend", badge: "BLACK FRIDAY", description: "15% off all Crown and DuraCoat paint, in store and online", startsAt: dayStartUtc(-1), endsAt: new Date(dayStartUtc(3).getTime() - 60_000), inStore: true, onWeb: true, kind: "percent", value: 15, scope: "brands", targetIds: brandIds },
-    { name: "Festive season", badge: "FESTIVE", description: "10% off everything", startsAt: dayStartUtc(17), endsAt: dayStartUtc(33), inStore: true, onWeb: true, kind: "percent", value: 10, scope: "all", targetIds: [] },
+    { name: D.past.name, badge: D.past.badge, description: D.past.description, startsAt: dayStartUtc(-20), endsAt: dayStartUtc(-13), inStore: true, onWeb: false, kind: "percent", value: D.past.percent, scope: tools ? "categories" : "all", targetIds: tools ? [Number(tools.id)] : [] },
+    { name: D.current.name, badge: D.current.badge, description: D.current.description, startsAt: dayStartUtc(-1), endsAt: new Date(dayStartUtc(3).getTime() - 60_000), inStore: true, onWeb: true, kind: "percent", value: D.current.percent, scope: brandIds.length ? "brands" : "all", targetIds: brandIds },
+    { name: D.upcoming.name, badge: D.upcoming.badge, description: D.upcoming.description, startsAt: dayStartUtc(17), endsAt: dayStartUtc(33), inStore: true, onWeb: true, kind: "percent", value: D.upcoming.percent, scope: "all", targetIds: [] },
   ];
   const inserted = await db.insert(s.deals).values(rows.map((r) => ({ ...r, createdBy: adminId, createdAt: dayStartUtc(-25) }))).returning();
   const deals: DealRule[] = inserted.map((d) => ({ id: d.id, name: d.name, badge: d.badge, startsAt: d.startsAt.toISOString(), endsAt: d.endsAt.toISOString(), inStore: d.inStore, onWeb: d.onWeb, kind: d.kind, value: d.value, minQty: Number(d.minQty), scope: d.scope, targetIds: d.targetIds, active: d.active }));
@@ -373,7 +327,7 @@ async function demoBatches(
     const before = level.get(k.id) ?? 0;
     level.set(k.id, before + m.delta);
     if (m.delta > 0 && (m.reason === "receive" || m.reason === "opening")) {
-      const expires = k.category === "Accessories & Tools" ? null : m.reason === "opening"
+      const expires = DEMO.noExpiryCategories.includes(k.category) ? null : m.reason === "opening"
         ? new Date(m.t.getTime() + (chance(0.025) ? int(30, 40) : chance(0.05) ? int(60, 110) : int(330, 1000)) * dayMs)
         : new Date(m.t.getTime() + int(270, 900) * dayMs);
       batches.push({ skuId: k.id, batchNo: expires ? lot(k, new Date((expires?.getTime() ?? 0) - 730 * dayMs)) : null, expiresOn: expires ? iso(expires) : null, source: m.reason, receiptKey: m.note ?? null, unitCost: m.unitCost ?? null, qtyIn: m.delta, qtyLeft: m.delta, receivedAt: m.t });
@@ -466,7 +420,7 @@ async function loadDemo() {
     for (let i = 0; i < 40 && all.length; i++) out.push(all[int(0, all.length - 1)]);
     return out;
   };
-  const fav: Record<string, typeof colours> = { crown: favourites("crown"), duracoat: favourites("duracoat") };
+  const fav: Record<string, typeof colours> = Object.fromEntries(Object.keys(BRAND.charts).map((c) => [c, favourites(c)]));
   const colourWeight = (i: number) => 1 / (1 + i * 0.25);
 
   console.log(`Wiping existing transactions (${existingSales} sales) and loading demo data…`);
@@ -492,25 +446,22 @@ async function loadDemo() {
   });
 
   // suppliers
-  const SUPPLIERS: Record<string, { name: string; contact: string; terms: number; pay: string }> = {
-    Crown: { name: "Crown Paints Kenya PLC", contact: "Wanjiru (sales rep)", terms: 30, pay: "Bank transfer: Equity Bank, Crown Paints Kenya PLC" },
-    DuraCoat: { name: "Basco Products (K) Ltd", contact: "Otieno (area sales)", terms: 30, pay: "Paybill 222111, account METUMI" },
-    other: { name: "Nairobi Hardware Supplies", contact: "Rahul", terms: 14, pay: "Till 556677 or cash on delivery" },
-  };
+  const SUPPLIERS = DEMO.suppliers;
   const supplierIds: Record<string, number> = {};
-  for (const [key, x] of Object.entries(SUPPLIERS)) {
+  for (const [i, x] of SUPPLIERS.entries()) {
     const [row] = await db
       .insert(s.suppliers)
       .values({ name: x.name, contactName: x.contact, phone: newPhone(), termsDays: x.terms, paymentDetails: x.pay, createdAt: dayStartUtc(-DAYS - 60) })
       .returning({ id: s.suppliers.id });
-    supplierIds[key] = row.id;
+    supplierIds[String(i)] = row.id;
   }
-  // a supplier that's paid up, and one Metumi stopped using
-  await db.insert(s.suppliers).values([
-    { name: "Gokul Fillers & Adhesives", contactName: "Mr. Patel", phone: newPhone(), termsDays: 7, paymentDetails: "Cash on delivery", createdAt: dayStartUtc(-DAYS - 60) },
-    { name: "Thika Road Paint Wholesalers", contactName: "Njoki", phone: newPhone(), termsDays: 30, active: false, notes: "Stopped buying: late deliveries", createdAt: dayStartUtc(-DAYS - 200) },
-  ]);
-  const supplierFor = (k: Sku) => (k.brand === "Crown" ? "Crown" : k.brand === "DuraCoat" ? "DuraCoat" : "other");
+  // suppliers that are listed but don't deliver in the demo
+  await db.insert(s.suppliers).values(DEMO.otherSuppliers.map((x) => ({ ...x, phone: newPhone(), createdAt: dayStartUtc(-DAYS - (x.active === false ? 200 : 60)) })));
+  const fallback = Math.max(0, SUPPLIERS.findIndex((x) => !x.brands.length));
+  const supplierFor = (k: Sku) => {
+    const i = SUPPLIERS.findIndex((x) => x.brands.includes(k.brand));
+    return String(i >= 0 ? i : fallback);
+  };
 
   // customers
   for (const c of CUSTOMERS) {
@@ -567,7 +518,7 @@ async function loadDemo() {
     }
     for (const [sup, items] of bySupplier) {
       const key = randomUUID();
-      receipts.push({ key, supplier: sup, t, reference: opening ? "OPENING-COUNT" : `${sup === "Crown" ? "CPK" : sup === "DuraCoat" ? "BAS" : "NHS"}-INV-${int(10000, 99999)}`, items });
+      receipts.push({ key, supplier: sup, t, reference: opening ? "OPENING-COUNT" : `${SUPPLIERS[Number(sup)].invoicePrefix}-INV-${int(10000, 99999)}`, items });
       for (const it of items) {
         stock.set(it.sku.id, stock.get(it.sku.id)! + it.qty);
         moves.push({ t, skuId: it.sku.id, delta: it.qty, reason: opening ? "opening" : "receive", note: key, unitCost: it.sku.cost, userId: admin.id });
@@ -577,7 +528,7 @@ async function loadDemo() {
 
   const pickSku = (contractor: boolean, tintOnly = false): { sku: Sku; tinted: boolean; colour?: (typeof colours)[number] } | null => {
     const products = [...new Map(skus.map((k) => [k.productId, k])).values()].filter((k) => !tintOnly || k.tintMode === "tint");
-    const prod = weighted(products, (k) => k.weight * (contractor && /emulsion|exterior/i.test(k.category) ? 2 : 1));
+    const prod = weighted(products, (k) => k.weight * (contractor && DEMO.tradeCategories.test(k.category) ? 2 : 1));
     const options = skus.filter((k) => k.productId === prod.productId);
     const labels = [...new Set(options.map((k) => k.label))];
     const label = weighted(labels, (l) => sizeWeight(l, contractor));
@@ -818,7 +769,7 @@ async function loadDemo() {
             customerId: customerId ?? null,
             customerName: name,
             customerPhone: phone ?? null,
-            deliveryAddress: pick(["Thindigua, Kiambu Road", "Ridgeways, Nairobi", "Ruaka, Kiambu", "Kahawa Sukari", "Runda Estate", "Muthaiga North"]),
+            deliveryAddress: pick(DEMO.deliveryAreas),
             note: status === "cancelled" ? "Cancelled: customer found the paint locally" : null,
             subtotal: total,
             total,
@@ -879,7 +830,7 @@ async function loadDemo() {
       receiptIds.set(r.key, row.id);
       continue;
     }
-    const terms = SUPPLIERS[r.supplier].terms;
+    const terms = SUPPLIERS[Number(r.supplier)].terms;
     const total = Math.round(r.items.reduce((a, it) => a + it.qty * it.sku.cost, 0));
     const dueDate = new Date(r.t.getTime() + terms * 86400_000);
     const [row] = await db
@@ -889,19 +840,19 @@ async function loadDemo() {
     receiptIds.set(r.key, row.id);
     supLedger.push({ supplierId: supplierIds[r.supplier], kind: "invoice", amount: total, receiptId: row.id, reference: r.reference, dueDate, note: `Delivery #${row.id}`, userId: admin.id, createdAt: r.t });
 
-    // How each supplier gets paid:
-    //  Crown: in full a couple of days before the due date
-    //  Basco: on time, except the oldest invoice, which is only half paid and now overdue
-    //  Hardware: half the deliveries paid on delivery, the rest on terms
+    // How each supplier gets paid (brand/demo.ts): on time a couple of days before the due date;
+    // "firstHalfPaid": the oldest invoice is only half paid and now overdue;
+    // "codSometimes": half the deliveries paid in cash on delivery, the rest on terms
     const sup = r.supplier;
     const payOn = (t: Date, amount: number, method: string, note: string) => {
       if (t.getTime() < now.getTime() && amount > 0)
         supLedger.push({ supplierId: supplierIds[sup], kind: "payment", amount: -amount, receiptId: row.id, method, reference: method === "cash" ? null : method === "bank" ? `FT${int(100000000, 999999999)}` : mpesaCode(t), note, userId: admin.id, createdAt: t });
     };
     const firstOfSupplier = receipts.find((x) => x.supplier === sup) === r;
-    if (sup === "other" && chance(0.5)) payOn(new Date(r.t.getTime() + 30 * 60_000), total, "cash", `Paid on delivery #${row.id}`);
-    else if (sup === "DuraCoat" && firstOfSupplier) payOn(new Date(dueDate.getTime() - 86400_000), roundTo(total / 2, 100), "mpesa", "Part payment");
-    else payOn(new Date(dueDate.getTime() - int(1, 3) * 86400_000), total, sup === "Crown" ? "bank" : "mpesa", "Invoice payment");
+    const cfg = SUPPLIERS[Number(sup)];
+    if (cfg.pattern === "codSometimes" && chance(0.5)) payOn(new Date(r.t.getTime() + 30 * 60_000), total, "cash", `Paid on delivery #${row.id}`);
+    else if (cfg.pattern === "firstHalfPaid" && firstOfSupplier) payOn(new Date(dueDate.getTime() - 86400_000), roundTo(total / 2, 100), cfg.paidBy, "Part payment");
+    else payOn(new Date(dueDate.getTime() - int(1, 3) * 86400_000), total, cfg.paidBy, "Invoice payment");
   }
   await chunked(supLedger, 400, (c) => db.insert(s.supplierLedger).values(c));
   await chunked(sales, 300, (c) => db.insert(s.sales).values(c));

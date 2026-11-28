@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/brand.ts && next build",
+    "brand": "tsx scripts/brand.ts",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
@@ -12,7 +13,7 @@
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "typecheck": "tsc --noEmit",
     "db:seed:ci": "tsx scripts/seed.ts",
-    "vercel-build": "drizzle-kit migrate && tsx scripts/seed.ts && tsx --conditions=react-server scripts/demo-data.ts && next build",
+    "vercel-build": "tsx scripts/brand.ts && drizzle-kit migrate && tsx scripts/seed.ts && tsx --conditions=react-server scripts/demo-data.ts && next build",
     "demo:load": "tsx --conditions=react-server --env-file=.env.local scripts/demo-data.ts load",
     "demo:clear": "tsx --conditions=react-server --env-file=.env.local scripts/demo-data.ts clear"
   },

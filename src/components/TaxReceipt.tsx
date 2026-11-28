@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { EtimsSignature } from "@/db/schema";
 import { taxBreakdown, type TaxType } from "@/lib/tax";
+import { BRAND } from "@brand/brand";
 
 /**
  * KRA eTIMS tax invoice laid out for an 80 mm thermal printer (72 mm print width).
@@ -176,7 +177,7 @@ export function TaxReceipt({ r }: { r: ReceiptData }) {
         </>
       )}
       <Rule />
-      <div className="text-center">Keep this receipt: tint codes let us match your colour again.</div>
+      {BRAND.receipt.footer && <div className="text-center">{BRAND.receipt.footer}</div>}
       <div className="text-center">Thank you for shopping with us</div>
     </div>
   );

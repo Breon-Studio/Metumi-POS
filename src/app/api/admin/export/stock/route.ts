@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { apiUser } from "@/server/auth";
+import { BRAND } from "@brand/brand";
 
 const csv = (v: unknown) => {
   const s = v == null ? "" : String(v);
@@ -25,6 +26,6 @@ export async function GET() {
   const head = ["sku", "barcode", "brand", "product", "base", "size", "category", "on_hand", "reorder_level", "cost", "price"];
   const body = [head.join(","), ...rows.map((r) => head.map((h) => csv(r[h])).join(","))].join("\n");
   return new Response(body, {
-    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="metumi-stock-${new Date().toISOString().slice(0, 10)}.csv"` },
+    headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${BRAND.filePrefix}-stock-${new Date().toISOString().slice(0, 10)}.csv"` },
   });
 }

@@ -3,8 +3,9 @@ import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { randomToken, sha256 } from "@/lib/auth-crypto";
+import { BRAND } from "@brand/brand";
 
-const COOKIE = "metumi_till";
+const COOKIE = `${BRAND.storageKey}_till`;
 
 /** The till this browser is registered as, if any. */
 export async function currentTerminal() {

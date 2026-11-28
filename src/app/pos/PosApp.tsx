@@ -14,6 +14,7 @@ import { kes } from "@/lib/units";
 import { Logo } from "@/components/Logo";
 import type { DealRule, PriceTier } from "@/lib/pricing";
 import { pricedCart, skuIndex } from "./pricing";
+import { BRAND, chartLabel } from "@brand/brand";
 
 type AuthState = "loading" | "login" | "ready";
 
@@ -27,7 +28,7 @@ export function PosApp() {
     // restore an unfinished sale (e.g. after a refresh)
     if (typeof window === "undefined") return [];
     try {
-      return JSON.parse(localStorage.getItem("metumi-cart") ?? "[]");
+      return JSON.parse(localStorage.getItem(`${BRAND.storageKey}-cart`) ?? "[]");
     } catch {
       return [];
     }
@@ -87,7 +88,7 @@ export function PosApp() {
 
   useEffect(() => {
     try {
-      localStorage.setItem("metumi-cart", JSON.stringify(cart));
+      localStorage.setItem(`${BRAND.storageKey}-cart`, JSON.stringify(cart));
     } catch {}
   }, [cart]);
 
@@ -194,7 +195,7 @@ export function PosApp() {
 
   const nextReceiptNumber = useCallback(() => {
     if (!boot) return "";
-    const key = `metumi-counter-${boot.terminal.code}`;
+    const key = `${BRAND.storageKey}-counter-${boot.terminal.code}`;
     const local = Number(localStorage.getItem(key) ?? 0);
     const n = Math.max(local, boot.lastNumber) + 1;
     localStorage.setItem(key, String(n));
@@ -409,7 +410,7 @@ export function PosApp() {
                   {l.colour && (
                     <div className="mt-0.5 text-xs text-stone-600">
                       <span className="font-semibold text-charcoal">{l.colour.name}</span>
-                      {l.colour.chart && <span className="text-stone-500"> · {l.colour.chart === "crown" ? "Crown" : "DuraCoat"} {l.colour.code}</span>}
+                      {l.colour.chart && <span className="text-stone-500"> · {chartLabel(l.colour.chart)} {l.colour.code}</span>}
                       {l.baseConfirmed === false && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">confirm base</span>}
                     </div>
                   )}
@@ -497,9 +498,9 @@ function toMsisdn(raw: string): string | null {
 
 /** Used if this till's cached data is from before receipts carried the business header. */
 const FALLBACK_BUSINESS = {
-  name: "METUMI PAINTS CENTRE",
-  address: "Kiambu Road, Thindigua",
-  phone: "0759 169 436",
+  name: BRAND.receipt.name,
+  address: BRAND.receipt.address,
+  phone: BRAND.receipt.phone,
   pin: "",
   vatRegistered: true,
   etimsMode: "off" as const,

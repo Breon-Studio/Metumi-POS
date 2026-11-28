@@ -100,7 +100,7 @@ export async function receiveStock(json: string) {
       if (f.updateCost && l.unitCost != null) await tx.update(s.skus).set({ cost: l.unitCost }).where(eq(s.skus.id, l.skuId));
     }
 
-    // what Metumi now owes the supplier
+    // what the business now owes the supplier
     if (sup && total > 0) {
       await tx.insert(s.supplierLedger).values({
         supplierId: sup.id,

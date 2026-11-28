@@ -5,6 +5,7 @@ import type { EtimsSignature } from "@/db/schema";
 import { allocateDiscount, effectiveTaxType, splitInclusive, TAX_TYPES, type TaxType } from "@/lib/tax";
 import { etimsConfig, receiptBusiness } from "./config";
 import { EtimsError, kraDate, kraDateTime, paymentTypeCode, provider, type OscuItem, type OscuSale } from "./oscu";
+import { BRAND } from "@brand/brand";
 
 /**
  * KRA eTIMS signing.
@@ -175,10 +176,10 @@ function buildPayload(data: NonNullable<Loaded>, invoiceNo: number, kind: "S" | 
     totAmt: r2(items.reduce((a, i) => a + i.totAmt, 0)),
     prchrAcptcYn: "N",
     remark: kind === "R" ? `Credit note for ${sale.number}` : sale.number,
-    regrId: cashier?.username ?? "metumi-pos",
-    regrNm: cashier?.name ?? "Metumi POS",
-    modrId: cashier?.username ?? "metumi-pos",
-    modrNm: cashier?.name ?? "Metumi POS",
+    regrId: cashier?.username ?? `${BRAND.storageKey}-pos`,
+    regrNm: cashier?.name ?? BRAND.tillAppName,
+    modrId: cashier?.username ?? `${BRAND.storageKey}-pos`,
+    modrNm: cashier?.name ?? BRAND.tillAppName,
     receipt: {
       custTin: cust?.kraPin ?? null,
       custMblNo: (cust?.phone ?? sale.customerPhone) || null,

@@ -1,8 +1,8 @@
-/* Metumi POS service worker: lets the till open and sell with no connection.
+/* Till service worker: lets the till open and sell with no connection.
    - /_next/static assets: cache first (they are content-hashed)
    - /pos page: network first, cached copy when offline
    - API calls are never cached here (the app keeps its own IndexedDB copy) */
-const CACHE = "metumi-pos-v1";
+const CACHE = "pos-v1";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/pos"])).catch(() => {}));

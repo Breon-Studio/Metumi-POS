@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { integrityChecks, loadLedger, totalsOf, type Check, type Ledger, type LedgerLine, type LedgerSale, type Totals } from "./ledger";
+import { BRAND } from "@brand/brand";
 
 /**
  * Everything in the daily sales report for one Nairobi calendar day. Built on the same ledger as the
@@ -158,7 +159,7 @@ export async function getDailyReport(date: string): Promise<DailyReport> {
 
   return {
     date,
-    location: loc?.name ?? "Metumi Paints Centre",
+    location: loc?.name ?? BRAND.name,
     generatedAt: ledger.generatedAt,
     ledger,
     totals,

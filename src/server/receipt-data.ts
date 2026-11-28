@@ -4,8 +4,8 @@ import { db, schema as s } from "@/db";
 import { effectiveTaxType } from "@/lib/tax";
 import type { ReceiptData } from "@/components/TaxReceipt";
 import { receiptBusiness } from "./etims/config";
+import { chartLabel } from "@brand/brand";
 
-const CHART: Record<string, string> = { crown: "Crown", duracoat: "DuraCoat" };
 const PAY_LABEL: Record<string, string> = { cash: "Cash", card: "Card", credit: "On account", mpesa_stk: "M-Pesa", mpesa_manual: "M-Pesa" };
 
 /** Everything needed to (re)print a sale's eTIMS tax invoice. */
@@ -43,7 +43,7 @@ export async function receiptDataFor(saleId: string, copy = true): Promise<Recei
     customer: sale.customerName ? { name: sale.customerName, phone: sale.customerPhone, kraPin: row.kraPin } : null,
     lines: lines.map(({ l, taxType }) => ({
       description: l.description,
-      colour: l.colourName ? `${l.colourName}${l.colourCode && l.colourChart ? ` (${CHART[l.colourChart] ?? ""} ${l.colourCode})` : ""}` : null,
+      colour: l.colourName ? `${l.colourName}${l.colourCode && l.colourChart ? ` (${chartLabel(l.colourChart)} ${l.colourCode})` : ""}` : null,
       qty: Number(l.qty),
       unitPrice: l.unitPrice + l.tintFee,
       total: l.lineTotal,

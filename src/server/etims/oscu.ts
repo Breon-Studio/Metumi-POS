@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import type { EtimsSignature } from "@/db/schema";
 import { etimsConfig } from "./config";
+import { BRAND } from "@brand/brand";
 
 /**
  * KRA eTIMS OSCU message formats (TIS for OSCU/VSCU technical specification).
@@ -205,10 +206,10 @@ export const oscuProvider: EtimsProvider = {
         sftyQty: null,
         isrcAplcbYn: "N",
         useYn: "Y",
-        regrId: "metumi-pos",
-        regrNm: "Metumi POS",
-        modrId: "metumi-pos",
-        modrNm: "Metumi POS",
+        regrId: `${BRAND.storageKey}-pos`,
+        regrNm: BRAND.tillAppName,
+        modrId: `${BRAND.storageKey}-pos`,
+        modrNm: BRAND.tillAppName,
       });
     }
   },

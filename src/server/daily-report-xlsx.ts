@@ -7,6 +7,7 @@ import {
   bodyRow, cards, checksTable, checksVerdict, dataBar, f, facts, fill, fingerprintText, font, header, longDate, newSheet, note,
   sectionTitle, stamp, sumF, tableHeader, thin, time, totalRow, workbook, type Fmt,
 } from "./xlsx-kit";
+import { BRAND } from "@brand/brand";
 
 const pctChange = (now: number, before: number) => (before ? (now - before) / before : 0);
 const methodName = (m: string | null) => (m === "mpesa" ? "M-Pesa" : m ? m[0].toUpperCase() + m.slice(1) : "—");
@@ -467,7 +468,7 @@ function creditSheet(wb: ExcelJS.Workbook, r: DailyReport, logo: number, footer:
   });
   if (r.outstanding.length) dataBar(ws, `E${first}:E${row - 1}`, C.gold);
   if (!r.outstanding.length) bodyRow(ws, row++, ["Nobody owes anything"], [null], false);
-  totalRow(ws, row, ["Total owed to Metumi", null, null, null, r.outstanding.length ? sumF(5, first, row - 1, r.outstanding.reduce((a, c) => a + c.balance, 0)) : 0], [null, null, null, null, KES0]);
+  totalRow(ws, row, [`Total owed to ${BRAND.shortName}`, null, null, null, r.outstanding.length ? sumF(5, first, row - 1, r.outstanding.reduce((a, c) => a + c.balance, 0)) : 0], [null, null, null, null, KES0]);
   ws.getCell(row, 5).font = { name: SERIF, size: 12, color: { argb: C.red } };
 }
 

@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { splitInclusive, TAX_TYPES, type TaxType } from "@/lib/tax";
 import { etimsConfig } from "./etims/config";
+import { chartLabel } from "@brand/brand";
 
 /**
  * The sales ledger behind every report (daily, monthly, annual). One query, one set of rules:
@@ -209,7 +210,7 @@ export async function loadLedger(from: string, to: string): Promise<Ledger> {
         product: String(l.product),
         size: String(l.size),
         base: (l.base as string) ?? null,
-        colour: l.colour_name ? `${l.colour_name}${l.colour_code && l.colour_chart ? ` (${l.colour_chart === "crown" ? "Crown" : "DuraCoat"} ${l.colour_code})` : ""}` : null,
+        colour: l.colour_name ? `${l.colour_name}${l.colour_code && l.colour_chart ? ` (${chartLabel(String(l.colour_chart))} ${l.colour_code})` : ""}` : null,
         qty,
         listPrice,
         unitPrice: Number(l.unit_price),

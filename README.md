@@ -12,6 +12,33 @@ prices to metumipaints.com and receives the site's orders.
 
 Stack: Next.js 16 (App Router) · PostgreSQL · Drizzle ORM · Tailwind.
 
+## Built on Breon POS
+
+This is [Breon POS](https://github.com/Breon-Studio/Breon-POS) with Metumi's **brand layer**. Everything that
+makes it Metumi is in `brand/`:
+
+| File | What it holds |
+|---|---|
+| `brand/brand.ts` | name, receipt header, website, location, Excel colours, category colours, colour-chart names, till brand tabs, feature switches |
+| `brand/theme.css` | screen colours and fonts (Tailwind tokens) |
+| `brand/logo.png` | the logo |
+| `brand/seed/` | the starting catalogue (from metumipaints.com), Crown and DuraCoat colour charts, tint set-up |
+| `brand/demo.ts` | the demo's suppliers, customers, best sellers and deals |
+
+`npm run brand` (also run before every build) copies the logo into `public/` and the Excel reports, and writes the
+app manifest.
+
+**Getting core updates from Breon POS.** The two repositories share history, so improvements made in Breon POS merge in:
+
+```bash
+git remote add breon https://github.com/Breon-Studio/Breon-POS.git   # once
+git fetch breon
+git merge breon/main
+```
+
+Keep Metumi-only changes inside `brand/` (and this README) so these merges stay clean. If a merge touches `brand/`,
+keep Metumi's version.
+
 ## How paint is modelled
 
 | Concept | Example |

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, PageHeader, Stat, td, th } from "@/components/ui";
 import { lowStock, salesByDay, todaySummary, topTints } from "@/server/reports";
 import { kes } from "@/lib/units";
+import { BRAND, chartLabel } from "@brand/brand";
 
 export default async function Dashboard() {
   const [t, low, days, tints] = await Promise.all([todaySummary(), lowStock(15), salesByDay(14), topTints(30)]);
@@ -10,7 +11,7 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader eyebrow="Thindigua · Kiambu Road" title="Dashboard" sub="Today at Metumi Paints Centre" />
+      <PageHeader eyebrow={BRAND.locationLabel} title="Dashboard" sub={`Today at ${BRAND.name}`} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Till sales today" value={kes(t.sales.total)} sub={`${t.sales.n} receipts`} />
         <Stat label="Open web orders" value={<Link href="/admin/orders" className="hover:underline">{t.openOrders}</Link>} />
@@ -78,7 +79,7 @@ export default async function Dashboard() {
               {tints.map((c) => (
                 <li key={c.chart + c.code} className="flex items-center gap-3">
                   <span className="h-6 w-6 rounded border" style={{ background: c.hex }} />
-                  <span className="flex-1">{c.chart === "crown" ? "Crown" : "DuraCoat"} {c.code} · {c.name}</span>
+                  <span className="flex-1">{chartLabel(c.chart)} {c.code} · {c.name}</span>
                   <span className="text-stone-500">{c.litres} L</span>
                 </li>
               ))}

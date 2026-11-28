@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { countsAsFiled, integrityChecks, loadLedger, totalsOf, type Check, type Ledger, type LedgerSale, type Totals } from "./ledger";
 import { receiptBusiness } from "./etims/config";
+import { BRAND } from "@brand/brand";
 
 /**
  * Annual sales & VAT report: the year → each month → each day, plus an invoice register.
@@ -151,7 +152,7 @@ export async function getAnnualReport(year: number, today: string): Promise<Annu
     to,
     partial: to < yearEnd,
     business: receiptBusiness(),
-    location: loc?.name ?? "Metumi Paints Centre",
+    location: loc?.name ?? BRAND.name,
     ledger,
     months,
     year_,

@@ -4,8 +4,9 @@ import { useMemo, useState } from "react";
 import type { CartLine, CatProduct, Colour, Rule } from "./types";
 import { resolveBase } from "@/lib/tint";
 import { kes } from "@/lib/units";
+import { BRAND } from "@brand/brand";
 
-const CHART_LABEL: Record<string, string> = { crown: "Crown", duracoat: "DuraCoat" };
+const CHART_LABEL: Record<string, string> = BRAND.charts;
 
 export function ConfigureDialog({
   product: p,
@@ -24,7 +25,7 @@ export function ConfigureDialog({
   const canWhite = p.tintMode !== "tint" || p.bases.some((b) => b.sellUntinted);
   const [label, setLabel] = useState(labels[0]);
   const [tinted, setTinted] = useState(p.tintMode === "tint" && !canWhite);
-  const [chart, setChart] = useState(p.chart ?? "crown");
+  const [chart, setChart] = useState(p.chart ?? Object.keys(BRAND.charts)[0] ?? "");
   const [search, setSearch] = useState("");
   const [family, setFamily] = useState<string | null>(null);
   const [colour, setColour] = useState<Colour | null>(null);

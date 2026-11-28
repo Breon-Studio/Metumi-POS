@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND } from "@brand/brand";
 
 /**
  * eTIMS + receipt settings (environment variables).
@@ -7,7 +8,7 @@ import "server-only";
  *                         test = signatures are simulated locally; receipts say "TEST: NOT A VALID TAX INVOICE"
  *                         live = sales are sent to KRA through ETIMS_BASE_URL (a certified integrator or KRA's OSCU API)
  *  ETIMS_BASE_URL        OSCU-compatible API base URL from the integrator (or KRA sandbox/production)
- *  ETIMS_PIN             Metumi's KRA PIN (e.g. P051234567X)
+ *  ETIMS_PIN             the business's KRA PIN (e.g. P051234567X)
  *  ETIMS_BRANCH_ID       KRA branch id, "00" for the head office
  *  ETIMS_CMC_KEY         communication key issued when the device was initialised (secret)
  *  ETIMS_DEVICE_SERIAL   device serial registered with KRA
@@ -49,9 +50,9 @@ export function etimsConfigProblems(): string[] {
 export function receiptBusiness() {
   const c = etimsConfig();
   return {
-    name: process.env.BUSINESS_NAME || "METUMI PAINTS CENTRE",
-    address: process.env.BUSINESS_ADDRESS || "Kiambu Road, Thindigua",
-    phone: process.env.BUSINESS_PHONE || "0759 169 436",
+    name: process.env.BUSINESS_NAME || BRAND.receipt.name,
+    address: process.env.BUSINESS_ADDRESS || BRAND.receipt.address,
+    phone: process.env.BUSINESS_PHONE || BRAND.receipt.phone,
     pin: c.pin,
     vatRegistered: c.vatRegistered,
     etimsMode: c.mode,

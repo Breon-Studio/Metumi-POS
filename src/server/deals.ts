@@ -36,7 +36,7 @@ export async function targetOptions(): Promise<Record<"brands" | "categories" | 
   return { brands: map(brands), categories: map(cats), products: map(prods), skus: map(skus) };
 }
 
-/** "Crown, DuraCoat" / "3 products" etc. */
+/** "Brand A, Brand B" / "3 products" etc. */
 export async function scopeText(d: { scope: DealRule["scope"]; targetIds: number[] }): Promise<string> {
   if (d.scope === "all") return "Everything in the shop";
   if (!d.targetIds.length) return "Nothing selected";

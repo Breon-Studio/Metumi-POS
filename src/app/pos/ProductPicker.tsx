@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryColor, productImageUrl } from "@/lib/brand";
 import type { CartLine, CatProduct } from "./types";
 import { kes } from "@/lib/units";
+import { BRAND } from "@brand/brand";
 
 /**
  * Search + category browse. A barcode scanner types the code and presses Enter:
@@ -28,7 +29,8 @@ export function ProductPicker({
 
   const inBrand = (p: CatProduct, b: BrandTab) => b === "all" || brandTab(p) === b;
   const brandCounts = useMemo(() => {
-    const c: Record<BrandTab, number> = { all: products.length, crown: 0, duracoat: 0, other: 0 };
+    const c: Record<BrandTab, number> = { all: products.length, other: 0 };
+    for (const t of BRAND.tillBrandTabs) c[t.id] = 0;
     for (const p of products) c[brandTab(p)]++;
     return c;
   }, [products]);
@@ -175,18 +177,12 @@ export function ProductPicker({
   );
 }
 
-type BrandTab = "all" | "crown" | "duracoat" | "other";
-const BRAND_TABS: [BrandTab, string][] = [
-  ["all", "All"],
-  ["crown", "Crown"],
-  ["duracoat", "DuraCoat"],
-  ["other", "Other"],
-];
-function brandTab(p: CatProduct): Exclude<BrandTab, "all"> {
+/** quick brand filters from brand/brand.ts, plus All and Other */
+type BrandTab = string;
+const BRAND_TABS: [BrandTab, string][] = [["all", "All"], ...BRAND.tillBrandTabs.map((t) => [t.id, t.label] as [string, string]), ...(BRAND.tillBrandTabs.length ? [["other", "Other"] as [string, string]] : [])];
+function brandTab(p: CatProduct): BrandTab {
   const b = `${p.brandDisplay ?? ""} ${p.brand ?? ""}`.toLowerCase();
-  if (b.includes("crown")) return "crown";
-  if (b.includes("duracoat") || b.includes("basco")) return "duracoat";
-  return "other";
+  return BRAND.tillBrandTabs.find((t) => t.match.some((m) => b.includes(m)))?.id ?? "other";
 }
 
 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));

@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import { btn, input } from "@/components/ui";
 import { dealCovers, dealLabel, dealPrice, type DealRule } from "@/lib/pricing";
 import { saveDeal, type DealFormState } from "./actions";
+import { BRAND } from "@brand/brand";
 
 type Option = { id: number; label: string; sub?: string };
 export type PreviewSku = { id: number; productId: number; brandId: number | null; categoryId: number | null; label: string; price: number; cost: number | null };
@@ -83,7 +84,7 @@ export function DealForm({ deal, options, skus, presets }: { deal: DealDraft; op
           </div>
           <label className="mt-3 block text-sm">
             Line for the website banner (optional)
-            <input name="description" value={d.description} onChange={(e) => set("description", e.target.value)} placeholder="Up to 20% off Crown emulsions, this weekend only" className={`${input} mt-1 w-full`} />
+            <input name="description" value={d.description} onChange={(e) => set("description", e.target.value)} placeholder={BRAND.examples.dealBanner} className={`${input} mt-1 w-full`} />
           </label>
         </Section>
 

@@ -536,7 +536,7 @@ export const stockTakeLines = pgTable(
 
 export const supplierLedgerKindEnum = pgEnum("supplier_ledger_kind", ["invoice", "payment", "adjustment"]);
 
-/** Append-only payables ledger. What Metumi owes a supplier is the sum of amount. */
+/** Append-only payables ledger. What the business owes a supplier is the sum of amount. */
 export const supplierLedger = pgTable(
   "supplier_ledger",
   {
@@ -545,7 +545,7 @@ export const supplierLedger = pgTable(
       .notNull()
       .references(() => suppliers.id),
     kind: supplierLedgerKindEnum("kind").notNull(),
-    /** + Metumi owes more, − Metumi owes less */
+    /** + owes the supplier more, − owes less */
     amount: integer("amount").notNull(),
     receiptId: integer("receipt_id").references(() => goodsReceipts.id),
     /** bank | mpesa | cash | cheque (payments) */
@@ -647,7 +647,7 @@ export const sales = pgTable(
     stockWarning: boolean("stock_warning").notNull().default(false),
     /** KRA eTIMS: off | pending | signed | failed */
     etimsStatus: text("etims_status").notNull().default("off"),
-    /** Metumi's sequential invoice number sent to eTIMS (invcNo) */
+    /** the business's sequential invoice number sent to eTIMS (invcNo) */
     etimsInvoiceNo: integer("etims_invoice_no").unique(),
     /** what KRA returned: receipt no., internal data, signature, control unit id, time, QR link */
     etimsData: jsonb("etims_data").$type<EtimsSignature>(),

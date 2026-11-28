@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BRAND } from "@brand/brand";
 
 const NAV = [
   ["/admin", "Dashboard"],
@@ -17,7 +18,7 @@ const NAV = [
   ["/admin/credit", "Credit tracker"],
   ["/admin/products", "Products"],
   ["/admin/deals", "Deals"],
-  ["/admin/colours", "Tint formulas"],
+  ...(BRAND.features.tinting ? ([["/admin/colours", "Tint formulas"]] as const) : []),
   ["/admin/payments", "M-Pesa check"],
   ["/admin/etims", "KRA eTIMS"],
   ["/admin/tills", "Tills"],

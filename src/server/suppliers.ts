@@ -21,7 +21,7 @@ export type SupplierSummary = {
 type LedgerRow = { supplier_id: number; amount: number; due_date: string | null; created_at: string; kind: string };
 
 /**
- * What Metumi owes each supplier, and how much of it is overdue.
+ * What the business owes each supplier, and how much of it is overdue.
  * Payments and credit notes are applied to the oldest invoices first.
  */
 export async function supplierSummaries(includeArchived = false): Promise<SupplierSummary[]> {

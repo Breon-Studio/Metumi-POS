@@ -7,6 +7,7 @@ import {
   bodyRow, cards, checksTable, checksVerdict, colLetter, dataBar, f, facts, fill, fingerprintText, font, header, newSheet, note,
   sectionTitle, sheetRef, shortDate, stamp, sumF, tableHeader, thin, totalRow, workbook, type Fmt, type WS,
 } from "./xlsx-kit";
+import { BRAND } from "@brand/brand";
 
 const REGISTER = "Invoice register";
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -59,7 +60,7 @@ function cover(wb: ExcelJS.Workbook, r: AnnualReport, logo: number, footer: stri
       ["KRA PIN", r.business.pin || "(set ETIMS_PIN)"],
       ["VAT", r.business.vatRegistered ? "Registered: prices include VAT at 16% unless the item's tax code says otherwise" : "Not registered for VAT"],
       ["Period", `${shortDate(r.from)} to ${shortDate(r.to)}${r.partial ? " (year to date)" : ""}, Nairobi time`],
-      ["Prepared", `${stamp(r.ledger.generatedAt)} by Metumi Stock & POS`],
+      ["Prepared", `${stamp(r.ledger.generatedAt)} by ${BRAND.appName}`],
       ["KRA eTIMS", r.ledger.etimsMode === "live" ? "Live: every sale is a KRA-signed tax invoice" : r.ledger.etimsMode === "test" ? "TEST MODE: signatures are simulated, not valid tax invoices" : "Off"],
       ["Integrity checks", verdict.text],
       ["Fingerprint", fingerprintText(r.ledger.fingerprint)],

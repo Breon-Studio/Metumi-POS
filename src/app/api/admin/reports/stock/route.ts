@@ -2,6 +2,7 @@ import { apiUser } from "@/server/auth";
 import { getStockReport } from "@/server/stock-report";
 import { buildStockReportWorkbook } from "@/server/stock-report-xlsx";
 import { todayInNairobi } from "@/lib/dates";
+import { BRAND } from "@brand/brand";
 
 export const maxDuration = 120;
 
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   return new Response(new Uint8Array(body), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="Metumi-stock-report-${month}.xlsx"`,
+      "Content-Disposition": `attachment; filename="${BRAND.filePrefix}-stock-report-${month}.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

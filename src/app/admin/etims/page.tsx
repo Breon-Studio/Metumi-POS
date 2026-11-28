@@ -6,6 +6,7 @@ import { kes } from "@/lib/units";
 import { etimsConfig, etimsConfigProblems, receiptBusiness } from "@/server/etims/config";
 import { etimsCounts } from "@/server/etims";
 import { retryAllEtims } from "./actions";
+import { BRAND } from "@brand/brand";
 
 type Row = { id: string; number: string; sold_at: string; total: number; etims_status: string; etims_error: string | null; etims_attempts: number };
 
@@ -28,7 +29,7 @@ export default async function EtimsPage() {
       {c.mode === "test" && (
         <p className="mb-4 rounded-lg border border-gold/50 bg-gold/15 px-4 py-3 text-sm">
           <b>Test mode.</b> Signatures are simulated and receipts are marked &ldquo;TEST MODE: NOT A VALID TAX INVOICE&rdquo;. Switch to live once
-          Metumi&apos;s eTIMS integrator has issued the device credentials (see below).
+          {BRAND.shortName}&apos;s eTIMS integrator has issued the device credentials (see below).
         </p>
       )}
       {c.mode === "off" && <p className="mb-4 rounded-lg bg-stone-100 px-4 py-3 text-sm">eTIMS is off. Receipts print as plain sales receipts.</p>}

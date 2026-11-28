@@ -5,8 +5,8 @@ import { Card, PageHeader, StatusPill, btn, input, td, th } from "@/components/u
 import { kes } from "@/lib/units";
 import Link from "next/link";
 import { recordOrderPayment, retryEtims, setOrderStatus, voidSaleAction } from "../actions";
+import { chartLabel } from "@brand/brand";
 
-const CHART: Record<string, string> = { crown: "Crown", duracoat: "DuraCoat" };
 
 export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) {
   const { id } = await props.params;
@@ -47,7 +47,7 @@ export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) 
                     </div>
                     <div className="text-xs text-stone-500">
                       <span className="font-mono">{code}</span>
-                      {l.colourName && <> · <span className="font-medium text-charcoal">{l.colourName}</span>{l.colourCode && l.colourChart ? ` (${CHART[l.colourChart] ?? ""} ${l.colourCode})` : ""}</>}
+                      {l.colourName && <> · <span className="font-medium text-charcoal">{l.colourName}</span>{l.colourCode && l.colourChart ? ` (${chartLabel(l.colourChart)} ${l.colourCode})` : ""}</>}
                       {l.formula ? <> · formula {JSON.stringify(l.formula)}</> : null}
                     </div>
                   </td>

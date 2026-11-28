@@ -4,6 +4,7 @@ import { Card, PageHeader, btnGhost, input, td, th } from "@/components/ui";
 import { ImportForm } from "./ImportForm";
 import { setRule } from "./actions";
 import { suggestTier } from "@/lib/tint";
+import { BRAND, chartLabel } from "@brand/brand";
 
 export default async function ColoursPage(props: PageProps<"/admin/colours">) {
   const q = String((await props.searchParams).q ?? "").trim();
@@ -25,12 +26,12 @@ export default async function ColoursPage(props: PageProps<"/admin/colours">) {
 
   return (
     <>
-      <PageHeader eyebrow="Crown & DuraCoat charts" title="Tint formulas" sub={`${counts.colours} chart colours · ${counts.chart_rules} with a base set · ${counts.product_rules} product-specific rules`} />
+      <PageHeader eyebrow={`${Object.values(BRAND.charts).join(" & ")} charts`} title="Tint formulas" sub={`${counts.colours} chart colours · ${counts.chart_rules} with a base set · ${counts.product_rules} product-specific rules`} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Import from the tinting machine">
           <p className="mb-3 text-sm text-stone-600">
             Colours without a rule get a <b>suggested</b> base from their lightness, which the till flags for the tinter to confirm.
-            Export the formula list from the Crown / DuraCoat tinting software as CSV and import it here so the till picks the correct base and prints the recipe.
+            Export the formula list from the tinting machine software as CSV and import it here so the till picks the correct base and prints the recipe.
           </p>
           <ImportForm />
         </Card>
@@ -41,7 +42,7 @@ export default async function ColoursPage(props: PageProps<"/admin/colours">) {
             <tbody className="divide-y">
               {found.map(({ c, base, source }) => (
                 <tr key={c.id}>
-                  <td className={td}><span className="mr-2 inline-block h-4 w-4 rounded border align-middle" style={{ background: c.hex }} />{c.chartId === "crown" ? "Crown" : "DuraCoat"} {c.code} · {c.name}</td>
+                  <td className={td}><span className="mr-2 inline-block h-4 w-4 rounded border align-middle" style={{ background: c.hex }} />{chartLabel(c.chartId)} {c.code} · {c.name}</td>
                   <td className={td}>
                     <form action={setRule} className="flex items-center gap-1">
                       <input type="hidden" name="colourId" value={c.id} />

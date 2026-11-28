@@ -2,7 +2,7 @@
  * KRA eTIMS tax types and the VAT breakdown printed on receipts.
  * Pure: used by the server (eTIMS payload) and the till (receipt, works offline).
  *
- * Prices at Metumi are VAT-inclusive. For a 16% item: taxable = total ÷ 1.16, VAT = total − taxable.
+ * Prices are VAT-inclusive. For a 16% item: taxable = total ÷ 1.16, VAT = total − taxable.
  */
 
 export type TaxType = "A" | "B" | "C" | "D" | "E";

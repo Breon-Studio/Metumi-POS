@@ -5,10 +5,11 @@ import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
 import "@fontsource/dm-serif-display/400.css";
 import "./globals.css";
+import { BRAND } from "@brand/brand";
 
 export const metadata: Metadata = {
-  title: { default: "Metumi Stock & POS", template: "%s · Metumi" },
-  description: "Stock management and point of sale for Metumi Paints Centre",
+  title: { default: BRAND.appName, template: `%s · ${BRAND.shortName}` },
+  description: `Stock management and point of sale for ${BRAND.name}`,
   manifest: "/manifest.webmanifest",
   icons: { icon: "/logo.png", apple: "/logo.png" },
 };

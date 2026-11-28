@@ -4,6 +4,7 @@ import { kes } from "@/lib/units";
 import { supplierSummaries } from "@/server/suppliers";
 import { addSupplier } from "./actions";
 import { displayPhone } from "@/server/customers";
+import { BRAND } from "@brand/brand";
 
 const fmt = (d: Date | null) => (d ? d.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
@@ -21,7 +22,7 @@ export default async function SuppliersPage(props: PageProps<"/admin/suppliers">
 
   return (
     <>
-      <PageHeader eyebrow="Purchasing" title="Suppliers" sub="Who Metumi buys from, what's owed to each, and what's due." />
+      <PageHeader eyebrow="Purchasing" title="Suppliers" sub={`Who ${BRAND.shortName} buys from, what's owed to each, and what's due.`} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Owed to suppliers" value={kes(owed)} sub={`${active.filter((x) => x.owed > 0).length} suppliers`} />
@@ -90,7 +91,7 @@ export default async function SuppliersPage(props: PageProps<"/admin/suppliers">
 
         <Card title="Add a supplier">
           <form action={addSupplier} className="space-y-2.5 text-sm">
-            <input name="name" required placeholder="Company name, e.g. Crown Paints Kenya PLC" className={`${input} w-full`} />
+            <input name="name" required placeholder={`Company name, e.g. ${BRAND.examples.supplier}`} className={`${input} w-full`} />
             <input name="contactName" placeholder="Contact person / sales rep" className={`${input} w-full`} />
             <input name="phone" placeholder="Phone" inputMode="tel" className={`${input} w-full`} />
             <input name="email" type="email" placeholder="Email" className={`${input} w-full`} />

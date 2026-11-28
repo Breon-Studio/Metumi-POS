@@ -1,8 +1,9 @@
 "use client";
+import { BRAND } from "@brand/brand";
 
 /** Tiny IndexedDB key-value + queue store for the till. */
 
-const DB_NAME = "metumi-pos";
+const DB_NAME = `${BRAND.storageKey}-pos`;
 const KV = "kv";
 const QUEUE = "queue";
 

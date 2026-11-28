@@ -5,6 +5,7 @@ import type { Check } from "./ledger";
 import { loadLedger } from "./ledger";
 import { listBatches, type BatchRow } from "./batches";
 import { takeLines, takeTotals, type TakeLine } from "./stock-take";
+import { BRAND } from "@brand/brand";
 
 /**
  * Monthly stock report: for every item, what was on the shelf at the start of the month, what came
@@ -185,7 +186,7 @@ export async function getStockReport(month: string, today: string): Promise<Stoc
     from,
     to,
     partial: to < monthEnd,
-    location: loc?.name ?? "Metumi Paints Centre",
+    location: loc?.name ?? BRAND.name,
     generatedAt: new Date(),
     rows,
     takes,

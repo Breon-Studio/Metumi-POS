@@ -1,17 +1,23 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import { LOGO_PNG_BASE64 } from "./logo-data";
+import { LOGO_PNG_BASE64 } from "@brand/logo-data";
+import { BRAND } from "@brand/brand";
 import type { Check } from "./ledger";
 
-/* Metumi / POS palette (same tokens as globals.css) */
+/** Mix an ARGB colour with white (f = how much white, 0–1). */
+const lighten = (argb: string, f: number) =>
+  "FF" + [2, 4, 6].map((i) => Math.round(parseInt(argb.slice(i, i + 2), 16) + (255 - parseInt(argb.slice(i, i + 2), 16)) * f).toString(16).padStart(2, "0")).join("").toUpperCase();
+
+/* Brand palette (brand/brand.ts). "red", "gold" and "blue" are the brand's primary, accent and secondary
+   colours; error states use a fixed red so they stay red whatever the brand. */
 export const C = {
-  red: "FFE30613",
-  redDark: "FFB8050F",
-  red50: "FFFDECED",
-  gold: "FFFDB913",
-  gold50: "FFFFF7DC",
-  blue: "FF0072BC",
-  blue50: "FFE6F1F9",
+  red: BRAND.colors.primary as string,
+  redDark: BRAND.colors.primaryDark as string,
+  red50: BRAND.colors.primaryTint as string,
+  gold: BRAND.colors.accent as string,
+  gold50: BRAND.colors.accentTint as string,
+  blue: BRAND.colors.secondary as string,
+  blue50: BRAND.colors.secondaryTint as string,
   cream: "FFF8F8F6",
   line: "FFE8E9EA",
   charcoal: "FF1A1A1A",
@@ -20,6 +26,8 @@ export const C = {
   green50: "FFE8F5E9",
   white: "FFFFFFFF",
   amber50: "FFFFF4D6",
+  error: "FFC62828",
+  error50: "FFFDECEA",
 };
 /* The site's DM Sans / DM Serif Display fall back to Arial / Georgia, which every PC has. */
 export const SANS = "Arial";
@@ -61,8 +69,8 @@ export const sheetRef = (name: string) => `'${name.replace(/'/g, "''")}'`;
 
 export function workbook(title: string, generatedAt: Date) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "Metumi Stock & POS";
-  wb.company = "Metumi Paints Centre";
+  wb.creator = BRAND.appName;
+  wb.company = BRAND.name;
   wb.created = generatedAt;
   wb.modified = generatedAt;
   wb.title = title;
@@ -83,7 +91,7 @@ export function newSheet(wb: ExcelJS.Workbook, name: string, widths: number[], o
       fitToHeight: 0,
       margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.25 },
     },
-    headerFooter: { oddFooter: `&L&7Metumi Paints Centre${o.footer ? ` · ${o.footer}` : ""}&C&7&A&R&7Page &P of &N` },
+    headerFooter: { oddFooter: `&L&7${BRAND.name}${o.footer ? ` · ${o.footer}` : ""}&C&7&A&R&7Page &P of &N` },
   });
   ws.columns = widths.map((w) => ({ width: w }));
   return ws;
@@ -112,7 +120,8 @@ export function header(ws: WS, logo: number, eyebrow: string, title: string, sub
   s.value = sub;
   s.font = font({ size: 9, color: { argb: C.grey } });
   ws.getRow(4).height = 5;
-  for (let c = 1; c <= last; c++) ws.getCell(4, c).fill = fill(c <= Math.ceil(last / 3) ? C.red : c <= Math.ceil((2 * last) / 3) ? C.gold : C.blue);
+  const stripe = BRAND.stripe;
+  for (let c = 1; c <= last; c++) ws.getCell(4, c).fill = fill(stripe[Math.min(stripe.length - 1, Math.floor(((c - 1) * stripe.length) / last))]);
   return 6;
 }
 
@@ -213,7 +222,7 @@ export function cards(ws: WS, row: number, items: { label: string; value: ExcelJ
 }
 
 /** In-cell bar chart (Excel data bar), brand coloured. */
-const BAR: Record<string, string> = { [C.red]: "FFF7B2B6", [C.gold]: "FFFEDF94", [C.blue]: "FFA9D0EC" };
+const BAR: Record<string, string> = { [C.red]: lighten(C.red, 0.68), [C.gold]: lighten(C.gold, 0.5), [C.blue]: lighten(C.blue, 0.62) };
 export function dataBar(ws: WS, range: string, color = C.red) {
   color = BAR[color] ?? color; // light tints so the figures stay readable on top
   ws.addConditionalFormatting({
@@ -252,7 +261,7 @@ export function facts(ws: WS, row: number, pairs: [string, ExcelJS.CellValue][],
 const RESULT_STYLE: Record<Check["result"], [string, string]> = {
   PASS: [C.green50, C.green],
   WARN: [C.amber50, "FF8A5A00"],
-  FAIL: [C.red50, C.red],
+  FAIL: [C.error50, C.error],
   INFO: [C.blue50, C.blue],
 };
 

@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { and, eq, gt } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { randomToken, sha256, verifySecret } from "@/lib/auth-crypto";
+import { BRAND } from "@brand/brand";
 
-const COOKIE = "metumi_session";
+const COOKIE = `${BRAND.storageKey}_session`;
 const SESSION_DAYS = 14;
 
 export type Role = (typeof s.roleEnum.enumValues)[number];

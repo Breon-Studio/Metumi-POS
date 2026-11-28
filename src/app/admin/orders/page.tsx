@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { PageHeader, StatusPill, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
+import { BRAND } from "@brand/brand";
 
 type Row = { id: string; number: string; status: string; sold_at: string; total: number; paid: number; customer_name: string; customer_phone: string; items: number };
 
@@ -19,9 +20,9 @@ export default async function OrdersPage(props: PageProps<"/admin/orders">) {
   ).rows as Row[];
   return (
     <>
-      <PageHeader eyebrow="metumipaints.com"
+      <PageHeader eyebrow={BRAND.websiteLabel || "Website"}
         title="Web orders"
-        sub="Orders placed on metumipaints.com. Stock is reserved as soon as an order arrives."
+        sub={`Orders placed on ${BRAND.websiteLabel || "the website"}. Stock is reserved as soon as an order arrives.`}
         actions={<Link href={show === "all" ? "/admin/orders" : "/admin/orders?show=all"} className="text-sm underline">{show === "all" ? "Show active only" : "Show all"}</Link>}
       />
       <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">

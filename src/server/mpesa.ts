@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
+import { BRAND } from "@brand/brand";
 
 /**
  * Safaricom Daraja: STK push (Lipa na M-Pesa Online) and callbacks.
@@ -93,7 +94,7 @@ export async function stkPush(opts: { phone: string; amount: number; reference: 
       PhoneNumber: phone,
       CallBackURL: `${e.callbackBase}/api/mpesa/callback/${e.callbackSecret}`,
       AccountReference: opts.reference.slice(0, 12),
-      TransactionDesc: (opts.description ?? "Metumi Paints").slice(0, 13),
+      TransactionDesc: (opts.description ?? BRAND.mpesaDescription).slice(0, 13),
     };
     const res = await fetch(`${host(e.mode)}/mpesa/stkpush/v1/processrequest`, {
       method: "POST",

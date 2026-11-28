@@ -11,7 +11,8 @@ import { sql } from "drizzle-orm";
 import { db, pool, schema as s } from "../src/db";
 import { parsePack } from "../src/lib/units";
 import { hashSecret, randomToken } from "../src/lib/auth-crypto";
-import { TINT_SETUP, MULTI_BASES, BRANDS } from "./seed-config";
+import { TINT_SETUP, MULTI_BASES, BRANDS } from "../brand/seed/config";
+import { BRAND } from "../brand/brand";
 
 type WebProduct = {
   id: string;
@@ -24,13 +25,13 @@ type WebProduct = {
   variants: { size: string; price: number }[];
 };
 
-const dataDir = path.join(__dirname, "seed-data");
+const dataDir = path.join(__dirname, "..", "brand", "seed");
 const catalogue = JSON.parse(readFileSync(path.join(dataDir, "catalogue.json"), "utf8")) as {
   categories: string[];
   products: WebProduct[];
 };
 const colourRows = JSON.parse(readFileSync(path.join(dataDir, "colours.json"), "utf8")) as {
-  chart: "crown" | "duracoat";
+  chart: string;
   family: string;
   name: string;
   code: string;
@@ -90,16 +91,14 @@ async function main() {
     // Locations & terminals
     const [main] = await tx
       .insert(s.locations)
-      .values({ code: "THD", name: "Thindigua (Kiambu Road)", isWebFulfilment: true })
+      .values({ code: BRAND.mainLocation.code, name: BRAND.mainLocation.name, isWebFulfilment: true })
       .returning();
     await tx.insert(s.locations).values({ code: "BR2", name: "Second branch", active: false });
     await tx.insert(s.terminals).values({ code: "T1", name: "Main till", locationId: main.id });
 
     // Charts & colours
-    await tx.insert(s.colourCharts).values([
-      { id: "crown", name: "Crown" },
-      { id: "duracoat", name: "DuraCoat" },
-    ]);
+    const charts = Object.entries(BRAND.charts).map(([id, name]) => ({ id, name }));
+    if (charts.length) await tx.insert(s.colourCharts).values(charts);
     for (let i = 0; i < colourRows.length; i += 1000) {
       await tx
         .insert(s.colours)

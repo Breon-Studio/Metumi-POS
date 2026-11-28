@@ -2,6 +2,7 @@ import { loadCatalogue, webLocationId, type CatProduct } from "@/server/catalogu
 import { corsHeaders, publishStock, untintedSku } from "@/server/web";
 import { currentDeals } from "@/server/pricing";
 import { dealLabel, unitPriceFor, type DealRule } from "@/lib/pricing";
+import { BRAND } from "@brand/brand";
 
 /**
  * Website catalogue feed.
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
       updatedAt,
       // for banners and countdowns; upcoming ones are listed so the site can tease them
       deals: deals.map((d) => ({ id: d.id, name: d.name, badge: d.badge, label: dealLabel(d), startsAt: d.startsAt, endsAt: d.endsAt, live: new Date(d.startsAt) <= now })),
-      _meta: { source: "metumi-stock", updatedAt, productCount: out.length, stockPublished: pub } },
+      _meta: { source: `${BRAND.storageKey}-stock`, updatedAt, productCount: out.length, stockPublished: pub } },
     {
       headers: {
         ...corsHeaders(req),

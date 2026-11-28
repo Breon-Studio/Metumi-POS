@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { receiveStock } from "../actions";
 import { btn, btnGhost, input } from "@/components/ui";
 import { kes } from "@/lib/units";
+import { BRAND } from "@brand/brand";
 
 type Sku = { id: number; code: string; barcode: string | null; label: string; cost: number | null };
 type Line = { skuId: number; qty: number; unitCost: number | null; batchNo?: string; expiresOn?: string };
@@ -88,7 +89,7 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
         )}
         {supplier && (
           <p className="text-sm text-stone-600">
-            {supplier.owed > 0 ? <>Metumi already owes {supplier.name} <b>{kes(supplier.owed)}</b>{supplier.overdue > 0 && <span className="text-brand-700"> ({kes(supplier.overdue)} overdue)</span>}. </> : <>Nothing owed to {supplier.name} right now. </>}
+            {supplier.owed > 0 ? <>{BRAND.shortName} already owes {supplier.name} <b>{kes(supplier.owed)}</b>{supplier.overdue > 0 && <span className="text-brand-700"> ({kes(supplier.overdue)} overdue)</span>}. </> : <>Nothing owed to {supplier.name} right now. </>}
             Terms: {supplier.termsDays ? `${supplier.termsDays} days` : "pay on delivery"}.{" "}
             <Link href={`/admin/suppliers/${supplier.id}`} className="underline">Statement</Link>
           </p>

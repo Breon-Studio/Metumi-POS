@@ -3,6 +3,7 @@ import { Card, PageHeader, Stat, btn, btnGhost, input, td, th } from "@/componen
 import { getDailyReport } from "@/server/daily-report";
 import { todayInNairobi } from "@/lib/dates";
 import { kes } from "@/lib/units";
+import { BRAND } from "@brand/brand";
 
 const shift = (iso: string, days: number) => {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -164,7 +165,7 @@ export default async function ReportsPage(props: PageProps<"/admin/reports">) {
               <span className="font-medium">{kes(repaid)}</span>
             </li>
             <li className="flex justify-between border-t border-line pt-2">
-              <span>Owed to Metumi at end of day</span>
+              <span>Owed to {BRAND.shortName} at end of day</span>
               <span className="font-semibold">{kes(r.outstanding.reduce((a, o) => a + o.balance, 0))}</span>
             </li>
           </ul>

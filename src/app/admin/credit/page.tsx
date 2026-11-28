@@ -5,6 +5,7 @@ import { PageHeader, Stat, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
 import { displayPhone } from "@/server/customers";
 import { oldestUnpaidSql } from "@/server/credit-age";
+import { BRAND } from "@brand/brand";
 
 type Row = {
   id: number;
@@ -50,7 +51,7 @@ export default async function CreditPage() {
     <>
       <PageHeader eyebrow="Customers" title="Credit tracker" sub="Who owes what, for how long, and how fast it's coming back." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Owed to Metumi" value={kes(total)} sub={`${owing.length} customers`} />
+        <Stat label={`Owed to ${BRAND.shortName}`} value={kes(total)} sub={`${owing.length} customers`} />
         <Stat label="Over their limit" value={<span className={over.length ? "text-brand-700" : ""}>{over.length}</span>} />
         <Stat label="Unpaid 30+ days" value={<span className={old.length ? "text-brand-700" : ""}>{old.length}</span>} />
         <Stat label="Last 30 days" value={kes(given - paid)} sub={`${kes(given)} given · ${kes(paid)} paid back`} />

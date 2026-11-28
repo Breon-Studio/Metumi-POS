@@ -6,8 +6,8 @@ import { lineTotal } from "./types";
 import { kes } from "@/lib/units";
 import { effectiveTaxType } from "@/lib/tax";
 import { TaxReceipt, type ReceiptBusinessInfo, type ReceiptData } from "@/components/TaxReceipt";
+import { chartLabel } from "@brand/brand";
 
-const CHART: Record<string, string> = { crown: "Crown", duracoat: "DuraCoat" };
 const PAY_LABEL: Record<string, string> = { cash: "Cash", card: "Card", credit: "On account", mpesa_stk: "M-Pesa", mpesa_manual: "M-Pesa" };
 
 /** After a sale: change due, and the eTIMS tax invoice ready to print. */
@@ -58,7 +58,7 @@ export function Receipt({
     customer: sale.customerName ? { name: sale.customerName, phone: sale.customerPhone, kraPin: sale.customerKraPin } : null,
     lines: sale.lines.map((l) => ({
       description: l.description,
-      colour: l.colour ? `${l.colour.name}${l.colour.chart ? ` (${CHART[l.colour.chart] ?? ""} ${l.colour.code})` : ""}` : null,
+      colour: l.colour ? `${l.colour.name}${l.colour.chart ? ` (${chartLabel(l.colour.chart)} ${l.colour.code})` : ""}` : null,
       qty: l.qty,
       unitPrice: l.unitPrice + l.tintFee,
       total: lineTotal(l),
