@@ -16,6 +16,7 @@ export async function GET(req: Request) {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="Metumi-daily-sales-${date}.xlsx"`,
       "Cache-Control": "no-store",
+      "X-Report-Fingerprint": report.ledger.fingerprint,
     },
   });
 }

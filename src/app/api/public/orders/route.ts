@@ -9,6 +9,10 @@ import { clientIp, jsonError, rateLimited } from "@/server/http";
 import { normalisePhone } from "@/server/mpesa";
 import { upsertWebCustomer } from "@/server/customers";
 import { inArray } from "drizzle-orm";
+import { priceLines, type PricedItem } from "@/lib/pricing";
+import { currentDeals } from "@/server/pricing";
+import { effectiveTaxType } from "@/lib/tax";
+import { etimsConfig } from "@/server/etims/config";
 
 const orderInput = z.object({
   customer: z.object({
@@ -46,7 +50,11 @@ export async function POST(req: Request) {
     const locationId = await webLocationId();
     const catalogue = await loadCatalogue(locationId);
 
+    const deals = await currentDeals();
     const lines: (typeof s.saleLines.$inferInsert)[] = [];
+    const items: PricedItem[] = [];
+    const taxTypes = new Map<number, string>();
+    const tiersBySku = new Map<number, { minQty: number; price: number }[] | undefined>();
     const warnings: string[] = [];
     for (const item of input.items) {
       const p = catalogue.find((x) => (x.webId === item.productId || `m${x.id}` === item.productId) && x.webVisible);
@@ -83,6 +91,9 @@ export async function POST(req: Request) {
 
       if (!sku) throw new SaleError(`${p.name} is not sold in ${label}`);
       const lineTotal = item.qty * (sku.price + tintFee);
+      taxTypes.set(sku.id, effectiveTaxType(p.taxType, etimsConfig().vatRegistered));
+      items.push({ skuId: sku.id, productId: p.id, brandId: p.brandId, categoryId: p.categoryId, listPrice: sku.price });
+      tiersBySku.set(sku.id, sku.tiers);
       lines.push({
         saleId: "",
         skuId: sku.id,
@@ -96,6 +107,21 @@ export async function POST(req: Request) {
       });
     }
 
+    // bulk prices and website deals, worked out here (never trusted from the site)
+    const priced = priceLines(
+      lines.map((l, i) => ({ ...l, i, skuId: l.skuId, qty: Number(l.qty) })),
+      (l) => items[l.i],
+      { tiersOf: (id) => tiersBySku.get(id), deals, channel: "web", at: new Date() },
+    );
+    for (const { i, price } of priced) {
+      const l = lines[i];
+      l.listPrice = price.listPrice;
+      l.unitPrice = price.unitPrice;
+      l.priceRule = price.rule;
+      l.priceNote = price.note;
+      l.dealId = price.dealId;
+      l.lineTotal = Math.round(Number(l.qty) * (price.unitPrice + (l.tintFee ?? 0)));
+    }
     const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
     const id = randomUUID();
 
@@ -122,7 +148,7 @@ export async function POST(req: Request) {
         total: subtotal,
         soldAt: new Date(),
       });
-      await tx.insert(s.saleLines).values(lines.map((l) => ({ ...l, saleId: id, unitCost: costs.get(l.skuId) ?? null })));
+      await tx.insert(s.saleLines).values(lines.map((l) => ({ ...l, saleId: id, unitCost: costs.get(l.skuId) ?? null, taxType: taxTypes.get(l.skuId) ?? "B" })));
       for (const l of lines) {
         await applyMovement(tx, { skuId: l.skuId, locationId, qtyDelta: -Number(l.qty), reason: "web_order", saleId: id });
       }
@@ -134,7 +160,16 @@ export async function POST(req: Request) {
         ok: true,
         orderNumber: number,
         total: subtotal,
-        lines: lines.map((l) => ({ description: l.description, colour: l.colourName ?? null, qty: l.qty, unitPrice: l.unitPrice + (l.tintFee ?? 0), lineTotal: l.lineTotal })),
+        lines: lines.map((l) => ({
+          description: l.description,
+          colour: l.colourName ?? null,
+          qty: l.qty,
+          unitPrice: l.unitPrice + (l.tintFee ?? 0),
+          wasPrice: l.priceRule ? (l.listPrice ?? l.unitPrice) + (l.tintFee ?? 0) : null,
+          deal: l.priceNote ?? null,
+          lineTotal: l.lineTotal,
+        })),
+        saved: lines.reduce((a, l) => a + Math.round(((l.listPrice ?? l.unitPrice) - l.unitPrice) * Number(l.qty)), 0),
         warnings,
       },
       { status: 201, headers },

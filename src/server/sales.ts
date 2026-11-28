@@ -4,6 +4,10 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema as s, type Tx } from "@/db";
 import { applyMovement } from "./stock";
 import { balanceOf, cleanPhone, methodFamily } from "./customers";
+import { effectiveTaxType } from "@/lib/tax";
+import { etimsConfig } from "./etims/config";
+
+const vatRegistered = () => etimsConfig().vatRegistered;
 
 /* ------------------------------------------------------------------ */
 /* Input schemas                                                       */
@@ -22,6 +26,11 @@ export const saleLineInput = z.object({
   description: z.string().min(1).max(300),
   qty: z.number().positive().max(100000),
   unitPrice: z.number().int().min(0),
+  /** shelf price before a bulk price or deal (older tills don't send it) */
+  listPrice: z.number().int().min(0).nullish(),
+  priceRule: z.enum(["bulk", "deal"]).nullish(),
+  priceNote: z.string().max(160).nullish(),
+  dealId: z.number().int().nullish(),
   tintFee: z.number().int().min(0).default(0),
   discount: z.number().int().min(0).default(0),
   colour: colourSnap.nullish(),
@@ -128,10 +137,15 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
 
     const skuIds = [...new Set(input.lines.map((l) => l.skuId))];
     const skuRows = await tx
-      .select({ id: s.skus.id, price: s.skus.price, allowFraction: s.skus.allowFraction, cost: s.skus.cost })
+      .select({ id: s.skus.id, price: s.skus.price, allowFraction: s.skus.allowFraction, cost: s.skus.cost, taxType: s.products.taxType })
       .from(s.skus)
+      .innerJoin(s.products, eq(s.products.id, s.skus.productId))
       .where(inArray(s.skus.id, skuIds));
     const skuMap = new Map(skuRows.map((r) => [r.id, r]));
+
+    // only keep deal links that exist (a till could hold a deal that was since deleted)
+    const dealIds = [...new Set(input.lines.map((l) => l.dealId).filter((d): d is number => d != null))];
+    const knownDeals = new Set(dealIds.length ? (await tx.select({ id: s.deals.id }).from(s.deals).where(inArray(s.deals.id, dealIds))).map((d) => d.id) : []);
 
     let subtotal = 0;
     for (const l of input.lines) {
@@ -200,7 +214,12 @@ export async function recordPosSale(input: PosSaleInput, cashierId: number) {
         tintFee: l.tintFee,
         discount: l.discount,
         lineTotal: lineTotal(l),
+        listPrice: l.listPrice ?? l.unitPrice,
+        priceRule: l.priceRule && (l.listPrice ?? l.unitPrice) > l.unitPrice ? l.priceRule : null,
+        priceNote: l.priceRule && (l.listPrice ?? l.unitPrice) > l.unitPrice ? (l.priceNote ?? null) : null,
+        dealId: l.priceRule === "deal" && l.dealId != null && knownDeals.has(l.dealId) ? l.dealId : null,
         unitCost: skuMap.get(l.skuId)?.cost ?? null,
+        taxType: effectiveTaxType(skuMap.get(l.skuId)?.taxType, vatRegistered()),
         colourId: l.colour?.id ?? null,
         colourChart: l.colour?.chart ?? null,
         colourCode: l.colour?.code ?? null,
@@ -310,6 +329,8 @@ export async function voidSale(saleId: string, userId: number, reason: string) {
       .set({
         status: sale.channel === "web" ? "cancelled" : "voided",
         note: [sale.note, `Voided: ${reason}`].filter(Boolean).join("\n"),
+        voidedAt: new Date(),
+        voidedBy: userId,
         updatedAt: new Date(),
       })
       .where(eq(s.sales.id, saleId));

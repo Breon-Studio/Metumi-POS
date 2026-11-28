@@ -63,6 +63,8 @@ export function Receipt({
       unitPrice: l.unitPrice + l.tintFee,
       total: lineTotal(l),
       taxType: effectiveTaxType(taxOf.get(l.productId), business.vatRegistered),
+      priceNote: l.priceNote ?? null,
+      listPrice: l.priceRule && l.listPrice != null ? l.listPrice + l.tintFee : null,
     })),
     subtotal: sale.subtotal,
     discount: sale.discount,

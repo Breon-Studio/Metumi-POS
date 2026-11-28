@@ -5,11 +5,13 @@ import { db, schema as s } from "@/db";
 import { Card, PageHeader, btn, input, td, th } from "@/components/ui";
 import { adjustStock } from "../actions";
 import { kes } from "@/lib/units";
+import { fmtDay, listBatches } from "@/server/batches";
+import { ExpiryChip } from "../ExpiryChip";
 
 const REASON: Record<string, string> = {
   opening: "Opening", receive: "Received", sale: "Till sale", sale_void: "Sale voided", web_order: "Web order",
   web_order_cancel: "Web order cancelled", adjustment: "Adjustment", count: "Stock take", transfer_in: "Transfer in",
-  transfer_out: "Transfer out", return: "Customer return", damage: "Damaged / expired",
+  transfer_out: "Transfer out", return: "Customer return", damage: "Damaged", expired: "Expired",
 };
 
 export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">) {
@@ -36,6 +38,7 @@ export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">)
     .where(eq(s.stockMovements.skuId, id))
     .orderBy(desc(s.stockMovements.id))
     .limit(200);
+  const batches = await listBatches({ skuId: id });
 
   return (
     <>
@@ -68,7 +71,7 @@ export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">)
             <select name="reason" className={input}>
               <option value="count">Stock take</option>
               <option value="adjustment">Correction</option>
-              <option value="damage">Damaged / leaking / expired</option>
+              <option value="damage">Damaged / leaking</option>
               <option value="return">Customer return</option>
             </select>
             <input name="note" placeholder="Note (optional)" className={`${input} sm:col-span-2`} />
@@ -76,6 +79,27 @@ export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">)
           </form>
         </Card>
       </div>
+      <Card title={<>Batches <Link href="/admin/stock/expiry" className="ml-2 font-sans text-xs font-semibold uppercase tracking-[0.06em] text-brand-600 hover:underline">shelf life →</Link></>} className="mt-4">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead><tr><th className={th}>Batch</th><th className={th}>Received</th><th className={th}>Expiry</th><th className={`${th} text-right`}>In</th><th className={`${th} text-right`}>Sold</th><th className={`${th} text-right`}>Written off</th><th className={`${th} text-right`}>Left</th></tr></thead>
+            <tbody className="divide-y">
+              {batches.map((b) => (
+                <tr key={b.id} className={b.qtyLeft > 0 ? "" : "text-stone-400"}>
+                  <td className={td}><Link className="font-mono text-xs underline" href={`/admin/stock/batches/${b.id}`}>{b.batchNo ?? `#${b.id}`}</Link> <span className="text-xs text-stone-500">{b.source !== "receive" ? b.source : b.supplier ?? ""}</span></td>
+                  <td className={td}>{fmtDay(b.receivedAt.toISOString().slice(0, 10))}</td>
+                  <td className={td}>{fmtDay(b.expiresOn)} {b.qtyLeft > 0 && <ExpiryChip days={b.daysLeft} />}</td>
+                  <td className={`${td} text-right`}>{b.qtyIn}</td>
+                  <td className={`${td} text-right`}>{b.sold}</td>
+                  <td className={`${td} text-right`}>{b.writtenOff || ""}</td>
+                  <td className={`${td} text-right font-semibold`}>{b.qtyLeft}</td>
+                </tr>
+              ))}
+              {!batches.length && <tr><td className={td} colSpan={7}>No batches recorded yet. Batch numbers and expiry dates are entered when stock is received.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </Card>
       <Card title="History" className="mt-4">
         <div className="overflow-x-auto">
           <table className="w-full">

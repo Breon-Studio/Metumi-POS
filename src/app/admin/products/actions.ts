@@ -132,3 +132,42 @@ export async function updateBase(formData: FormData) {
   await db.update(s.productBases).set({ name: f.name, tier: f.tier, sellUntinted: f.sellUntinted }).where(eq(s.productBases.id, f.id));
   revalidatePath(`/admin/products/${f.productId}`);
 }
+
+/**
+ * Bulk prices for one SKU: up to four "buy N or more → each costs KES X" steps.
+ * With "copy", the same steps go on every base of that size; a base with a different shelf price
+ * gets the same shilling saving rather than the same price.
+ */
+export async function setTiers(formData: FormData) {
+  await manager();
+  const skuId = Number(formData.get("skuId"));
+  const copy = formData.get("copy") === "on";
+  const [sku] = await db.select().from(s.skus).where(eq(s.skus.id, skuId));
+  if (!sku) throw new Error("SKU not found");
+  const steps: { minQty: number; price: number }[] = [];
+  for (let i = 0; i < 4; i++) {
+    const q = Number(formData.get(`minQty${i}`) || 0);
+    const p = Number(formData.get(`price${i}`) || 0);
+    if (!q && !p) continue;
+    if (!(q >= 2) || !Number.isFinite(q)) throw new Error("Bulk quantity must be 2 or more");
+    if (!Number.isInteger(p) || p <= 0 || p >= sku.price) throw new Error(`Bulk price for ${q}+ must be below the shelf price of KES ${sku.price}`);
+    steps.push({ minQty: q, price: p });
+  }
+  steps.sort((a, b) => a.minQty - b.minQty);
+  for (let i = 1; i < steps.length; i++) {
+    if (steps[i].minQty === steps[i - 1].minQty) throw new Error("Each bulk quantity can only be used once");
+    if (steps[i].price > steps[i - 1].price) throw new Error("Buying more should never cost more per unit");
+  }
+  const targets = copy
+    ? await db.select().from(s.skus).where(and(eq(s.skus.productId, sku.productId), eq(s.skus.label, sku.label)))
+    : [sku];
+  await db.transaction(async (tx) => {
+    for (const t of targets) {
+      await tx.delete(s.skuPriceTiers).where(eq(s.skuPriceTiers.skuId, t.id));
+      if (!steps.length) continue;
+      const off = sku.price - t.price;
+      await tx.insert(s.skuPriceTiers).values(steps.map((x) => ({ skuId: t.id, minQty: x.minQty, price: Math.max(1, x.price - off) })));
+    }
+  });
+  revalidatePath(`/admin/products/${sku.productId}`);
+}

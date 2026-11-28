@@ -9,6 +9,7 @@ import {
   timestamp,
   jsonb,
   uuid,
+  date,
   uniqueIndex,
   unique,
   index,
@@ -57,6 +58,7 @@ export const movementReasonEnum = pgEnum("movement_reason", [
   "transfer_out",
   "return",
   "damage",
+  "expired",
 ]);
 
 export const saleChannelEnum = pgEnum("sale_channel", ["pos", "web"]);
@@ -267,6 +269,57 @@ export const skus = pgTable(
   (t) => [index("skus_product_idx").on(t.productId)],
 );
 
+/**
+ * Bulk prices: buy at least `minQty` of a SKU in one sale and every unit is charged `price`.
+ * Quantities of the same SKU are added up across the sale (two colours of the same 20L Deep base count together).
+ */
+export const skuPriceTiers = pgTable(
+  "sku_price_tiers",
+  {
+    id: serial("id").primaryKey(),
+    skuId: integer("sku_id")
+      .notNull()
+      .references(() => skus.id, { onDelete: "cascade" }),
+    minQty: numeric("min_qty", { mode: "number" }).notNull(),
+    /** unit price, KES, VAT inclusive (tint fee is still added on top) */
+    price: integer("price").notNull(),
+  },
+  (t) => [uniqueIndex("sku_price_tiers_uq").on(t.skuId, t.minQty)],
+);
+
+/**
+ * Promotions (Black Friday, clearance, contractor week…). Run in the shop, on the website, or both,
+ * between two times. The best price for the customer wins: a deal never stacks with a bulk price or another deal.
+ */
+export const deals = pgTable(
+  "deals",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    /** short tag shown on the till, receipts and website, e.g. "BLACK FRIDAY" */
+    badge: text("badge"),
+    description: text("description").notNull().default(""),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    inStore: boolean("in_store").notNull().default(true),
+    onWeb: boolean("on_web").notNull().default(true),
+    /** percent = % off · amount = KES off each unit · price = fixed unit price (single SKUs only) */
+    kind: text("kind").$type<"percent" | "amount" | "price">().notNull(),
+    value: integer("value").notNull(),
+    /** applies when at least this many of the SKU are bought in one sale */
+    minQty: numeric("min_qty", { mode: "number" }).notNull().default(1),
+    /** all | brands | categories | products | skus */
+    scope: text("scope").$type<"all" | "brands" | "categories" | "products" | "skus">().notNull().default("all"),
+    targetIds: jsonb("target_ids").$type<number[]>().notNull().default([]),
+    /** false = paused */
+    active: boolean("active").notNull().default(true),
+    createdBy: integer("created_by").references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("deals_window_idx").on(t.startsAt, t.endsAt)],
+);
+
 export const colours = pgTable(
   "colours",
   {
@@ -381,6 +434,106 @@ export const goodsReceipts = pgTable("goods_receipts", {
 });
 
 /** invoice = delivery we owe for; payment = money we paid; adjustment = credit note / correction */
+/* ------------------------------------------------------------------ */
+/* Batches (shelf life) and stock takes                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A batch is one lot of a SKU on the shelf: a delivery (with the manufacturer's batch number and
+ * expiry date when known), or stock found at a count. Stock going out is taken from the batch that
+ * expires first (FEFO), so every batch knows how much was sold, written off and is left.
+ * stock_levels stays the total; batches are the detail under it.
+ */
+export const stockBatches = pgTable(
+  "stock_batches",
+  {
+    id: serial("id").primaryKey(),
+    skuId: integer("sku_id")
+      .notNull()
+      .references(() => skus.id),
+    locationId: integer("location_id")
+      .notNull()
+      .references(() => locations.id),
+    /** manufacturer's batch / lot number printed on the tin */
+    batchNo: text("batch_no"),
+    expiresOn: date("expires_on", { mode: "string" }),
+    /** receive | count | opening | return | adjustment */
+    source: text("source").notNull(),
+    receiptId: integer("receipt_id").references(() => goodsReceipts.id),
+    unitCost: integer("unit_cost"),
+    qtyIn: numeric("qty_in", { mode: "number" }).notNull(),
+    qtyLeft: numeric("qty_left", { mode: "number" }).notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+    note: text("note"),
+  },
+  (t) => [index("stock_batches_sku_idx").on(t.skuId, t.locationId), index("stock_batches_expiry_idx").on(t.expiresOn)],
+);
+
+/** Every quantity that went into or out of a batch, tied to the stock movement (and sale) behind it. */
+export const batchMovements = pgTable(
+  "batch_movements",
+  {
+    id: serial("id").primaryKey(),
+    batchId: integer("batch_id")
+      .notNull()
+      .references(() => stockBatches.id, { onDelete: "cascade" }),
+    movementId: integer("movement_id").references(() => stockMovements.id, { onDelete: "cascade" }),
+    saleId: uuid("sale_id").references(() => sales.id, { onDelete: "set null" }),
+    reason: movementReasonEnum("reason").notNull(),
+    qtyDelta: numeric("qty_delta", { mode: "number" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("batch_movements_batch_idx").on(t.batchId), index("batch_movements_sale_idx").on(t.saleId)],
+);
+
+/**
+ * A stock take (monthly count). Expected quantities are snapshotted when it starts; each count is
+ * compared with what the system expected at the moment it was counted, so the shop can keep trading.
+ */
+export const stockTakes = pgTable("stock_takes", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  locationId: integer("location_id")
+    .notNull()
+    .references(() => locations.id),
+  /** counting | posted | cancelled */
+  status: text("status").notNull().default("counting"),
+  /** category ids counted; empty = everything */
+  categoryIds: jsonb("category_ids").$type<number[]>().notNull().default([]),
+  /** hide expected quantities from counters */
+  blind: boolean("blind").notNull().default(true),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  startedBy: integer("started_by").references(() => users.id),
+  postedAt: timestamp("posted_at", { withTimezone: true }),
+  postedBy: integer("posted_by").references(() => users.id),
+  note: text("note"),
+});
+
+export const stockTakeLines = pgTable(
+  "stock_take_lines",
+  {
+    id: serial("id").primaryKey(),
+    takeId: integer("take_id")
+      .notNull()
+      .references(() => stockTakes.id, { onDelete: "cascade" }),
+    skuId: integer("sku_id")
+      .notNull()
+      .references(() => skus.id),
+    /** system quantity when the stock take started */
+    snapshotQty: numeric("snapshot_qty", { mode: "number" }).notNull(),
+    unitCost: integer("unit_cost"),
+    countedQty: numeric("counted_qty", { mode: "number" }),
+    countedAt: timestamp("counted_at", { withTimezone: true }),
+    countedBy: integer("counted_by").references(() => users.id),
+    /** what the system expected at countedAt (snapshot + sales/receipts since the start), set when posted */
+    expectedQty: numeric("expected_qty", { mode: "number" }),
+    /** counted − expected, posted as a 'count' movement */
+    varianceQty: numeric("variance_qty", { mode: "number" }),
+    note: text("note"),
+  },
+  (t) => [uniqueIndex("stock_take_lines_uq").on(t.takeId, t.skuId)],
+);
+
 export const supplierLedgerKindEnum = pgEnum("supplier_ledger_kind", ["invoice", "payment", "adjustment"]);
 
 /** Append-only payables ledger. What Metumi owes a supplier is the sum of amount. */
@@ -502,6 +655,9 @@ export const sales = pgTable(
     etimsRefund: jsonb("etims_refund").$type<EtimsSignature>(),
     etimsError: text("etims_error"),
     etimsAttempts: integer("etims_attempts").notNull().default(0),
+    /** when and by whom the sale was voided / the web order cancelled (for the credit-note side of tax reports) */
+    voidedAt: timestamp("voided_at", { withTimezone: true }),
+    voidedBy: integer("voided_by").references(() => users.id),
   },
   (t) => [index("sales_sold_at_idx").on(t.soldAt), index("sales_status_idx").on(t.status)],
 );
@@ -523,6 +679,15 @@ export const saleLines = pgTable(
     tintFee: integer("tint_fee").notNull().default(0),
     discount: integer("discount").notNull().default(0),
     lineTotal: integer("line_total").notNull(),
+    /** the normal shelf price per unit before a bulk price or deal (= unitPrice when neither applied) */
+    listPrice: integer("list_price"),
+    /** what set unitPrice below the list price: bulk | deal */
+    priceRule: text("price_rule"),
+    /** snapshot for receipts and reports, e.g. "Black Friday · 20% off" or "Bulk price 5+" */
+    priceNote: text("price_note"),
+    dealId: integer("deal_id").references(() => deals.id),
+    /** KRA tax type at the time of sale (A exempt, B 16%, C zero, D non-VAT, E 8%), so later product edits never change past VAT */
+    taxType: text("tax_type"),
     /** buying price per unit at the time of sale (from skus.cost), for profit reports */
     unitCost: integer("unit_cost"),
     colourId: integer("colour_id").references(() => colours.id),

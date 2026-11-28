@@ -131,6 +131,11 @@ export function ConfigureDialog({
                           ? fromPrice(l)
                           : "not in this base"}
                     </div>
+                    {k?.tiers?.length ? (
+                      <div className="mt-0.5 text-[0.68rem] font-semibold text-mblue">
+                        {k.tiers.map((t) => `${t.minQty}+ @ ${kes(t.price + (tinted ? k.tintFee : 0))}`).join(" · ")}
+                      </div>
+                    ) : null}
                   </button>
                 );
               })}

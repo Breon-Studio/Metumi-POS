@@ -1,6 +1,8 @@
 import "server-only";
 import { asc, eq, sql } from "drizzle-orm";
 import { db, schema as s } from "@/db";
+import type { PriceTier } from "@/lib/pricing";
+import { allTiers } from "./pricing";
 
 export type CatSku = {
   id: number;
@@ -16,6 +18,8 @@ export type CatSku = {
   reorderLevel: number;
   webVisible: boolean;
   stock: number;
+  /** bulk prices, lowest quantity first */
+  tiers?: PriceTier[];
 };
 export type CatBase = { id: number; name: string; tier: number; sellUntinted: boolean };
 export type CatProduct = {
@@ -24,7 +28,9 @@ export type CatProduct = {
   name: string;
   brand: string | null;
   brandDisplay: string | null;
+  brandId: number | null;
   category: string | null;
+  categoryId: number | null;
   chart: string | null;
   tintMode: "none" | "fixed" | "tint";
   /** KRA eTIMS tax type (B = 16% VAT) */
@@ -48,6 +54,8 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
       brand: s.brands.name,
       brandDisplay: s.brands.displayName,
       brandChart: s.brands.chartId,
+      brandId: s.products.brandId,
+      categoryId: s.products.categoryId,
       chart: s.products.chartId,
       category: s.categories.name,
       categorySort: s.categories.sortOrder,
@@ -81,6 +89,7 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
     `)
   ).rows as Record<string, unknown>[];
 
+  const tiers = await allTiers();
   const byProduct = new Map<number, CatSku[]>();
   for (const r of skuRows) {
     const list = byProduct.get(Number(r.product_id)) ?? [];
@@ -98,6 +107,7 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
       reorderLevel: Number(r.reorder_level),
       webVisible: Boolean(r.web_visible),
       stock: Number(r.stock),
+      ...(tiers.has(Number(r.id)) ? { tiers: tiers.get(Number(r.id)) } : {}),
     });
     byProduct.set(Number(r.product_id), list);
   }
@@ -108,7 +118,9 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
     name: p.name,
     brand: p.brand,
     brandDisplay: p.brandDisplay,
+    brandId: p.brandId,
     category: p.category,
+    categoryId: p.categoryId,
     chart: p.chart ?? p.brandChart ?? null,
     tintMode: p.tintMode,
     taxType: p.taxType,

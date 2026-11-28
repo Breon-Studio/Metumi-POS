@@ -12,6 +12,8 @@ import { PayDialog } from "./PayDialog";
 import { Receipt } from "./Receipt";
 import { kes } from "@/lib/units";
 import { Logo } from "@/components/Logo";
+import type { DealRule, PriceTier } from "@/lib/pricing";
+import { pricedCart, skuIndex } from "./pricing";
 
 type AuthState = "loading" | "login" | "ready";
 
@@ -37,6 +39,10 @@ export function PosApp() {
   const [receipt, setReceipt] = useState<CompletedSale | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const syncing = useRef(false);
+  /** latest deals and bulk prices, refreshed every minute (falls back to the bootstrap copy) */
+  const [pricing, setPricing] = useState<{ deals: DealRule[]; tiers: Record<number, PriceTier[]> } | null>(null);
+  /** ticks so deals start and stop on time while the till sits open */
+  const [now, setNow] = useState(() => new Date());
 
   /* ---------------- bootstrap & auth ---------------- */
 
@@ -131,9 +137,37 @@ export function PosApp() {
     };
   }, [auth, sync]);
 
+  useEffect(() => {
+    if (auth !== "ready") return;
+    const refresh = async () => {
+      setNow(new Date());
+      try {
+        const res = await fetch("/api/pos/pricing", { cache: "no-store" });
+        if (!res.ok) return;
+        const j = await res.json();
+        const next = { deals: j.deals as DealRule[], tiers: j.tiers as Record<number, PriceTier[]> };
+        setPricing(next);
+        kv.set("pricing", next).catch(() => {});
+      } catch {
+        const cached = await kv.get<{ deals: DealRule[]; tiers: Record<number, PriceTier[]> }>("pricing");
+        if (cached) setPricing((p) => p ?? cached);
+      }
+    };
+    const first = setTimeout(refresh, 0);
+    const t = setInterval(refresh, 60000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [auth]);
+
   /* ---------------- cart ---------------- */
 
-  const subtotal = cart.reduce((a, l) => a + lineTotal(l), 0);
+  const index = useMemo(() => skuIndex(boot?.products ?? []), [boot]);
+  const deals = useMemo(() => pricing?.deals ?? boot?.deals ?? [], [pricing, boot]);
+  const priced = useMemo(() => pricedCart(cart, index, deals, pricing?.tiers ?? null, now), [cart, index, deals, pricing, now]);
+  const liveDeals = deals.filter((d) => d.inStore && d.active && new Date(d.startsAt) <= now && now < new Date(d.endsAt));
+  const subtotal = priced.reduce((a, l) => a + lineTotal(l), 0);
   const total = Math.max(0, subtotal - discount);
 
   const addLine = (line: CartLine) => {
@@ -181,11 +215,15 @@ export function PosApp() {
       customerName: customer?.name ?? null,
       customerPhone: customer?.phone ?? null,
       discount,
-      lines: cart.map((l) => ({
+      lines: priced.map((l) => ({
         skuId: l.skuId,
         description: l.description,
         qty: l.qty,
         unitPrice: l.unitPrice,
+        listPrice: l.listPrice ?? l.unitPrice,
+        priceRule: l.priceRule ?? null,
+        priceNote: l.priceNote ?? null,
+        dealId: l.dealId ?? null,
         tintFee: l.tintFee,
         discount: l.discount,
         colour: l.colour ?? null,
@@ -243,7 +281,7 @@ export function PosApp() {
       id,
       number: finalNumber,
       soldAt,
-      lines: cart,
+      lines: priced,
       payments,
       subtotal,
       discount,
@@ -315,6 +353,15 @@ export function PosApp() {
           {failed.length} offline sale(s) were refused by the server: {failed.map((f) => `${f.number}: ${f.lastError}`).join("; ")}. Tell a manager.
         </div>
       )}
+      {liveDeals.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-brand-600 px-6 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-white">
+          {liveDeals.map((d) => (
+            <span key={d.id}>
+              {d.badge || d.name} · on till until {new Date(d.endsAt).toLocaleString("en-KE", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })}
+            </span>
+          ))}
+        </div>
+      )}
       {toast && (
         <div className="flex items-center bg-amber-100 px-4 py-2 text-sm text-amber-900">
           {toast}
@@ -350,7 +397,7 @@ export function PosApp() {
                 Pick a product or scan a barcode to start a sale
               </li>
             )}
-            {cart.map((l) => (
+            {priced.map((l) => (
               <li key={l.key} className="flex gap-3 px-5 py-4">
                 {l.colour ? (
                   <span className="mt-0.5 h-10 w-10 shrink-0 rounded-md border border-line" style={{ background: l.colour.hex }} />
@@ -383,8 +430,16 @@ export function PosApp() {
                     <button className="h-9 w-9 rounded border border-line bg-white text-lg hover:border-charcoal" onClick={() => setCart((c) => c.map((x) => (x.key === l.key ? { ...x, qty: x.qty + 1 } : x)))}>
                       +
                     </button>
-                    <span className="text-xs text-stone-500">× {kes(l.unitPrice + l.tintFee)}</span>
+                    <span className="text-xs text-stone-500">
+                      × {kes(l.unitPrice + l.tintFee)}
+                      {l.priceRule && l.listPrice != null && <s className="ml-1 text-stone-400">{kes(l.listPrice + l.tintFee)}</s>}
+                    </span>
                   </div>
+                  {l.priceNote && (
+                    <div className={`mt-1.5 inline-block rounded px-1.5 py-0.5 text-[0.68rem] font-semibold uppercase tracking-[0.05em] ${l.priceRule === "deal" ? "bg-brand-600 text-white" : "bg-mblue/10 text-mblue"}`}>
+                      {l.priceNote}
+                    </div>
+                  )}
                 </div>
                 <div className="text-right">
                   <div className="text-sm font-semibold whitespace-nowrap">{kes(lineTotal(l))}</div>

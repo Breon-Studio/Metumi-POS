@@ -7,7 +7,7 @@ import { btn, btnGhost, input } from "@/components/ui";
 import { kes } from "@/lib/units";
 
 type Sku = { id: number; code: string; barcode: string | null; label: string; cost: number | null };
-type Line = { skuId: number; qty: number; unitCost: number | null };
+type Line = { skuId: number; qty: number; unitCost: number | null; batchNo?: string; expiresOn?: string };
 type Supplier = { id: number; name: string; termsDays: number; owed: number; overdue: number };
 
 const NEW = "new";
@@ -120,7 +120,16 @@ export function ReceiveForm({ locations, suppliers, skus }: { locations: { id: n
           <tbody className="divide-y">
             {lines.map((l, i) => (
               <tr key={l.skuId}>
-                <td className="py-2">{byId.get(l.skuId)?.label}</td>
+                <td className="py-2 pr-2">
+                  {byId.get(l.skuId)?.label}
+                  <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
+                    <input value={l.batchNo ?? ""} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, batchNo: e.target.value } : x)))} placeholder="Batch no. (on the tin)" className={`${input} w-40 px-2 py-1 text-xs`} />
+                    <label className="flex items-center gap-1 text-stone-500">
+                      Expires
+                      <input type="date" value={l.expiresOn ?? ""} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, expiresOn: e.target.value } : x)))} className={`${input} px-2 py-1 text-xs`} />
+                    </label>
+                  </div>
+                </td>
                 <td><input type="number" min="0" step="any" value={l.qty} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, qty: Number(e.target.value) } : x)))} className={`${input} w-24`} /></td>
                 <td><input type="number" min="0" value={l.unitCost ?? ""} onChange={(e) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, unitCost: e.target.value === "" ? null : Number(e.target.value) } : x)))} className={`${input} w-32`} /></td>
                 <td className="text-right">{l.unitCost != null ? kes(l.qty * l.unitCost) : "—"}</td>

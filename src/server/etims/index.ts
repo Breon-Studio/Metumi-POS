@@ -104,7 +104,8 @@ function buildPayload(data: NonNullable<Loaded>, invoiceNo: number, kind: "S" | 
   const items: OscuItem[] = withNet.map((x, i) => {
     const taxTyCd = effectiveTaxType(x.product.taxType, c.vatRegistered);
     const qty = Number(x.l.qty);
-    const prc = x.l.unitPrice + x.l.tintFee;
+    // shelf price, so a deal or bulk price is reported to KRA as a discount on the item
+    const prc = Math.max(x.l.listPrice ?? x.l.unitPrice, x.l.unitPrice) + x.l.tintFee;
     const splyAmt = r2(qty * prc);
     const dcAmt = r2(splyAmt - x.net);
     const { taxable, tax } = splitInclusive(x.net, taxTyCd);

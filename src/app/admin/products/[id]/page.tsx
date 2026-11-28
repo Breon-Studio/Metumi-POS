@@ -4,7 +4,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { Card, PageHeader, btn, btnGhost, input, th } from "@/components/ui";
 import { ProductForm } from "../ProductForm";
-import { addBase, addSize, setSizePrice, updateBase, updateProduct, updateSku } from "../actions";
+import { addBase, addSize, setSizePrice, setTiers, updateBase, updateProduct, updateSku } from "../actions";
 
 export default async function ProductPage(props: PageProps<"/admin/products/[id]">) {
   const id = Number((await props.params).id);
@@ -18,6 +18,8 @@ export default async function ProductPage(props: PageProps<"/admin/products/[id]
       from skus k where k.product_id=${id} order by k.base_id nulls first, k.sort_order, k.id`)
   ).rows as Record<string, unknown>[];
   const labels = [...new Set(skus.map((k) => String(k.label)))];
+  const tierRows = await db.select().from(s.skuPriceTiers).where(sql`${s.skuPriceTiers.skuId} in (select id from skus where product_id = ${id})`).orderBy(asc(s.skuPriceTiers.minQty));
+  const tiersOf = (skuId: unknown) => tierRows.filter((t) => t.skuId === Number(skuId));
   const baseName = (bid: unknown) => bases.find((b) => b.id === bid)?.name ?? "—";
 
   return (
@@ -98,6 +100,51 @@ export default async function ProductPage(props: PageProps<"/admin/products/[id]
             {product.tintMode === "tint" && <input name="tintFee" type="number" placeholder="Tint fee" className={`${input} w-28`} />}
             <button className={btn}>Add size{bases.length > 1 ? ` (all ${bases.length} bases)` : ""}</button>
           </form>
+        </Card>
+
+        <Card title="Bulk prices">
+          <p className="mb-4 text-sm text-stone-600">
+            Buy at least the quantity shown in one sale and every unit is charged the bulk price, on the till and on the website.
+            The same size in different colours counts together. If a deal gives a lower price, the customer gets the deal instead.
+            Tint fees are added on top as usual.
+          </p>
+          <div className="space-y-3">
+            {skus
+              .filter((k) => k.active)
+              .map((k) => {
+                const current = tiersOf(k.id);
+                const cost = k.cost == null ? null : Number(k.cost);
+                return (
+                  <form key={String(k.id)} action={setTiers} className="flex flex-wrap items-center gap-2 border-b border-line pb-3 text-sm last:border-0">
+                    <input type="hidden" name="skuId" value={String(k.id)} />
+                    <div className="w-44">
+                      <div className="font-medium">
+                        {String(k.label)}
+                        {k.base_id ? ` · ${baseName(k.base_id)}` : ""}
+                      </div>
+                      <div className="text-xs text-stone-500">
+                        Shelf KES {Number(k.price).toLocaleString("en-KE")}
+                        {cost != null && ` · cost ${cost.toLocaleString("en-KE")}`}
+                      </div>
+                    </div>
+                    {[0, 1, 2, 3].map((i) => (
+                      <span key={i} className={`flex items-center gap-1 rounded border px-1.5 py-1 ${cost != null && current[i] && current[i].price < cost ? "border-brand-600 bg-brand-50" : "border-line"}`}>
+                        <input name={`minQty${i}`} type="number" min={2} step="any" defaultValue={current[i]?.minQty ?? ""} placeholder="qty" className="w-12 text-right outline-none" />
+                        <span className="text-stone-400">+ @</span>
+                        <input name={`price${i}`} type="number" min={1} defaultValue={current[i]?.price ?? ""} placeholder="KES" className="w-16 outline-none" />
+                      </span>
+                    ))}
+                    {bases.length > 1 && (
+                      <label className="flex items-center gap-1 text-xs text-stone-600">
+                        <input type="checkbox" name="copy" defaultChecked /> every base of {String(k.label)}
+                      </label>
+                    )}
+                    <button className="text-brand-700 underline">save</button>
+                    {cost != null && current.some((t) => t.price < cost) && <span className="text-xs font-semibold text-brand-700">below buying price</span>}
+                  </form>
+                );
+              })}
+          </div>
         </Card>
       </div>
     </>

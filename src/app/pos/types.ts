@@ -1,6 +1,7 @@
 import type { CatProduct, CatSku, CatBase } from "@/server/catalogue";
 import type { EtimsSignature } from "@/db/schema";
 import type { ReceiptBusinessInfo } from "@/components/TaxReceipt";
+import type { DealRule } from "@/lib/pricing";
 
 export type { CatProduct, CatSku, CatBase };
 
@@ -37,6 +38,8 @@ export type Bootstrap = {
   demo?: boolean;
   /** printed at the top of every receipt */
   business: ReceiptBusinessInfo;
+  /** running and upcoming deals (older cached copies may not have it) */
+  deals?: DealRule[];
 };
 
 export type CartLine = {
@@ -45,10 +48,16 @@ export type CartLine = {
   productId: number;
   description: string;
   qty: number;
+  /** shelf price when added; bulk prices and deals are worked out from this (see pricedCart) */
   unitPrice: number;
   tintFee: number;
   discount: number;
   allowFraction: boolean;
+  /** filled in by pricing: the shelf price, and what lowered it */
+  listPrice?: number;
+  priceRule?: "bulk" | "deal" | null;
+  priceNote?: string | null;
+  dealId?: number | null;
   colour?: { id?: number; chart: string; code: string; name: string; hex: string } | null;
   baseName?: string | null;
   formula?: unknown;

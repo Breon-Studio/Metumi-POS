@@ -29,10 +29,66 @@ export default async function ReportsPage(props: PageProps<"/admin/reports">) {
         sub={label}
         actions={
           <a href={`/api/admin/reports/daily?date=${date}`} className={btn}>
-            Download Excel
+            Download daily Excel
           </a>
         }
       />
+
+      <div className="mb-6 grid gap-4 lg:grid-cols-2">
+        <section className="rounded-lg border border-line bg-white p-5 shadow-card">
+          <div className="eyebrow mb-1">For KRA and the auditors</div>
+          <h2 className="font-serif text-xl">Annual sales &amp; VAT report</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            The year by month, every day of every month, output VAT per month as for the VAT return, an invoice register with KRA numbers, voids and credit notes, and
+            integrity checks. Every total is re-added with live formulas.
+          </p>
+          <form action="/api/admin/reports/annual" className="mt-3 flex flex-wrap items-center gap-2">
+            <select name="year" defaultValue={today.slice(0, 4)} className={input}>
+              {Array.from({ length: 5 }, (_, i) => Number(today.slice(0, 4)) - i).map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                  {y === Number(today.slice(0, 4)) ? " (to date)" : ""}
+                </option>
+              ))}
+            </select>
+            <button className={btn}>Download annual report</button>
+          </form>
+        </section>
+        <section className="rounded-lg border border-line bg-white p-5 shadow-card">
+          <div className="eyebrow mb-1">For the monthly stock take</div>
+          <h2 className="font-serif text-xl">Monthly stock report</h2>
+          <p className="mt-1 text-sm text-stone-600">
+            Every item&apos;s start, received, sold, returned, expired, damaged, stock-take difference and end, in units and at buying price, with expiring stock and a reorder list.
+          </p>
+          <form action="/api/admin/reports/stock" className="mt-3 flex flex-wrap items-center gap-2">
+            <input type="month" name="month" defaultValue={today.slice(0, 7)} max={today.slice(0, 7)} className={input} />
+            <button className={btn}>Download stock report</button>
+            <Link href="/admin/stock/takes" className="text-xs font-semibold uppercase tracking-[0.06em] text-brand-600 hover:underline">
+              Stock takes →
+            </Link>
+          </form>
+        </section>
+        <section className="rounded-lg border border-line bg-white p-5 shadow-card lg:col-span-2">
+          <div className="eyebrow mb-1">This day&apos;s figures</div>
+          <h2 className="font-serif text-xl">Checks</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {r.checks
+              .filter((c) => c.result !== "PASS")
+              .slice(0, 5)
+              .map((c) => (
+                <li key={c.check} className="flex gap-2">
+                  <span className={`shrink-0 rounded px-1.5 text-[0.65rem] font-bold leading-5 ${c.result === "FAIL" ? "bg-brand-600 text-white" : c.result === "WARN" ? "bg-amber-100 text-amber-800" : "bg-mblue/10 text-mblue"}`}>{c.result}</span>
+                  <span>
+                    <b>{c.check}.</b> <span className="text-stone-600">{c.detail.length > 160 ? `${c.detail.slice(0, 160)}…` : c.detail}</span>
+                  </span>
+                </li>
+              ))}
+            <li className="text-stone-500">
+              {r.checks.filter((c) => c.result === "PASS").length} of {r.checks.length} checks passed. Full list on the Checks sheet of the Excel download.
+            </li>
+          </ul>
+        </section>
+      </div>
 
       <form className="mb-6 flex flex-wrap items-center gap-2">
         <Link href={`/admin/reports?date=${shift(date, -1)}`} className={btnGhost} aria-label="Previous day">

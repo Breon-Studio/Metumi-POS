@@ -56,7 +56,17 @@ const receiveSchema = z.object({
   settlement: z.enum(["account", "paid"]).default("account"),
   payMethod: z.enum(["bank", "mpesa", "cash", "cheque"]).optional(),
   payReference: z.string().max(80).optional(),
-  lines: z.array(z.object({ skuId: z.number().int(), qty: z.number().positive(), unitCost: z.number().int().min(0).nullable() })).min(1),
+  lines: z
+    .array(
+      z.object({
+        skuId: z.number().int(),
+        qty: z.number().positive(),
+        unitCost: z.number().int().min(0).nullable(),
+        batchNo: z.string().trim().max(60).optional(),
+        expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+      }),
+    )
+    .min(1),
 });
 
 export async function receiveStock(json: string) {
@@ -86,7 +96,7 @@ export async function receiveStock(json: string) {
       .values({ supplierId, locationId: f.locationId, reference: f.reference || null, note: f.note || null, total, dueDate, userId: u.id })
       .returning();
     for (const l of f.lines) {
-      await applyMovement(tx, { skuId: l.skuId, locationId: f.locationId, qtyDelta: l.qty, reason: "receive", receiptId: gr.id, unitCost: l.unitCost, userId: u.id, note: f.reference || null });
+      await applyMovement(tx, { skuId: l.skuId, locationId: f.locationId, qtyDelta: l.qty, reason: "receive", receiptId: gr.id, unitCost: l.unitCost, userId: u.id, note: f.reference || null, batch: { batchNo: l.batchNo || null, expiresOn: l.expiresOn || null } });
       if (f.updateCost && l.unitCost != null) await tx.update(s.skus).set({ cost: l.unitCost }).where(eq(s.skus.id, l.skuId));
     }
 
@@ -120,4 +130,28 @@ export async function receiveStock(json: string) {
   revalidatePath("/admin/stock");
   revalidatePath("/admin/suppliers");
   redirect(`/admin/stock?received=${id}`);
+}
+
+/** Take one batch off the shelf (expired, leaking, damaged). */
+export async function writeOffBatch(formData: FormData) {
+  const u = await manager();
+  const f = z
+    .object({ batchId: z.coerce.number().int(), qty: z.coerce.number().positive(), reason: z.enum(["expired", "damage"]), note: z.string().max(300).optional() })
+    .parse(Object.fromEntries(formData));
+  await db.transaction(async (tx) => {
+    const [b] = await tx.select().from(s.stockBatches).where(eq(s.stockBatches.id, f.batchId)).for("update");
+    if (!b) throw new Error("Batch not found");
+    if (f.qty > Number(b.qtyLeft)) throw new Error(`Only ${b.qtyLeft} left in this batch`);
+    await applyMovement(tx, {
+      skuId: b.skuId,
+      locationId: b.locationId,
+      qtyDelta: -f.qty,
+      reason: f.reason,
+      batchId: b.id,
+      userId: u.id,
+      note: [`Batch ${b.batchNo ?? `#${b.id}`}${b.expiresOn ? `, expiry ${b.expiresOn}` : ""}`, f.note].filter(Boolean).join(": "),
+    });
+  });
+  revalidatePath("/admin/stock/expiry");
+  revalidatePath(`/admin/stock/batches/${f.batchId}`);
 }

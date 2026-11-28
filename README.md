@@ -121,23 +121,131 @@ the reserved stock.
   on the customer's page by cash, card, an M-Pesa code, or an M-Pesa prompt to their saved number (verified
   against Safaricom's callback). Opening balances from an old credit book go in as adjustments.
 
-## Daily sales report (Excel)
+## Reports (Excel)
 
-Back office → **Reports** previews any day and downloads `Metumi-daily-sales-YYYY-MM-DD.xlsx`
-(`GET /api/admin/reports/daily?date=YYYY-MM-DD`). The workbook uses the POS styling: logo, the red/gold/blue
-stripe, red table headers, cream rows and KES formats.
+Back office → **Reports**. Every workbook is built from one sales ledger (`src/server/ledger.ts`), so a day in the
+daily report, the same day in the annual report, and the Reports page always agree. Every total in the files is a live
+formula with its value cached, and each workbook ends with a **Checks** sheet.
+
+**Rules every report follows**
+- Days are Nairobi calendar days, by when the sale happened on the till (an offline sale counts on the day it was
+  made, not when it synced).
+- Counted sales are till sales completed and web orders **fulfilled** (collected or delivered: paid and
+  KRA-invoiced). Open or confirmed web orders are orders, not sales.
+- A receipt discount is spread over its lines in proportion to value, with the remainder on the last line, so lines
+  always add up to the receipt exactly.
+- VAT is split per line from the VAT-inclusive net, to the cent, exactly as each eTIMS invoice is built. The tax code
+  is frozen on the line when it's sold (`sale_lines.tax_type`), so editing a product never changes past VAT.
+- Profit uses the buying price frozen on the line (`sale_lines.unit_cost`).
+- A **fingerprint** (SHA-256 of every receipt, line, payment and tax code in the period) is printed on each report.
+  Producing the same report later gives the same fingerprint as long as nothing in that period has changed.
+
+**Daily** (`/api/admin/reports/daily?date=YYYY-MM-DD`)
 
 | Sheet | Contents |
 |---|---|
-| Summary | Net sales, gross profit, margin, cost of goods, discounts, items sold; takings by payment method; credit repaid; total money in; top products by profit |
-| Sales lines | Every item sold: time, receipt, cashier, customer, product, size, base, colour, qty, price, tinting, discount, net sales, **buying price, cost, profit, margin**, paid by. Filters and live totals. |
-| By product | Each size and base with qty, net sales, cost, profit and margin |
-| Credit | Sold on account today, repayments received, and balances owed at the end of the day |
+| Dashboard | KPIs against yesterday and the same weekday last week; **cash-up** (opening float, expected cash / M-Pesa / card incl. repayments, yellow cells to type the counted amount, live over/short); hour by hour; top 10 products; categories; who sold what; deals used; notes |
+| Receipts | One row per receipt: KRA invoice no., customer PIN, shelf value, deal savings, discount, total, taxable, VAT, cash / M-Pesa / card / account split, change, KRA status; voids listed separately |
+| Sales lines | Every item: shelf price, unit price, deal or bulk note, discount, net, tax code, VAT, buying price, cost, profit |
+| By product, Categories & brands | Qty, sales, cost, profit, margin, share |
+| VAT | Sales per tax code (taxable, VAT), credit notes issued today, sales to customers with a KRA PIN |
+| Credit | Sold on account, repayments, balances owed at the end of the day |
+| Checks | Integrity checks (below) and the fingerprint |
 
-Profit uses the **buying price recorded when the item was sold**: `sale_lines.unit_cost`, copied from the SKU's
-Cost. Changing a buying price later doesn't rewrite past profit. Set buying prices in Products (Cost column), or
-when receiving stock. Items with no buying price are highlighted, left out of profit, and listed on the Reports
-page with links to fix them.
+**Annual sales & VAT** (`/api/admin/reports/annual?year=YYYY`), for KRA and auditors
+
+| Sheet | Contents |
+|---|---|
+| Cover | Business, KRA PIN, period, eTIMS mode, check result, fingerprint, linked contents, **basis of preparation** |
+| Year summary | 12 months: receipts, shelf value, deal savings, discounts, net sales, taxable, VAT, credit notes, net output VAT, payment split, cost, profit. Each cell links to its month sheet; a **Register check** column re-adds each month from the invoice register with `SUMIFS` and must read 0 |
+| VAT by month | Standard 16% and 8% (taxable and VAT), zero-rated, exempt, non-VAT, credit notes, net output VAT: the sales side of the VAT3 return |
+| Jan … Dec | Every calendar day (including closed days): receipts, first and last till receipt no., sales, VAT, payment split, cost, profit, KRA-signed count, voids. Credit notes for earlier months' sales are listed under the total |
+| Invoice register | Every receipt and credit note in date order with KRA and CU invoice numbers, status, total, taxable, VAT |
+| Voids & credit notes | Every void: when, why, credit note number, and how it's treated |
+| Payments, Products | Monthly payment split and repayments; the year by product |
+| Checks | All checks |
+
+Months are **as filed**: a sale voided in the same month is left out; a sale voided in a later month stays in its
+month and the credit note reduces the month of the void. A month already filed with KRA never changes when the report
+is downloaded again.
+
+**Integrity checks** run on every report:
+- lines add up to each receipt;
+- subtotal − discount = total;
+- shelf value − deal savings − discounts = total;
+- the report total matches a direct database count;
+- payments equal each total, and M-Pesa codes are confirmed by Safaricom;
+- taxable + VAT = sales;
+- receipt numbers run without gaps per till and for web orders;
+- every counted sale is KRA-signed, eTIMS invoice numbers are sequential, and voided signed sales have credit notes;
+- days add up to months and months to the year;
+- late-synced offline sales, missing buying prices and oversold stock are flagged.
+
+PASS means the figures agree. WARN means review it (the figures are still right). FAIL means don't rely on the
+report until it's fixed.
+
+Verified locally: LibreOffice recalculated every formula in the four workbooks (2,643 formulas) and each matched the
+value written by the server.
+
+## Deals and bulk prices
+
+**Deals** (Back office → Deals): Black Friday, clearance, contractor weeks. Each deal has:
+- a start and end time (Nairobi), so it starts and stops on its own;
+- where it runs: shop, website, or both;
+- the offer: % off, KES off each unit, or a fixed price on specific sizes;
+- a minimum quantity;
+- what it covers: everything, brands, categories, products, or specific sizes/bases.
+
+The deal form previews the new prices and warns about items that would sell below buying price. There are preset
+dates for Black Friday, Cyber Monday and Christmas. Deals can be paused, ended early, or run again (copied). A deal
+used on any sale can't be deleted; it stays for the records. Each deal's page shows sales, units, profit and what
+customers saved, by day and by item.
+
+**Bulk prices** (Products → a product → Bulk prices): up to four "buy N or more, each costs X" steps per size and
+base. They can be copied to every base of a size; a dearer base keeps the same shilling saving. The same SKU in
+different colours counts together.
+
+**Rules** (`src/lib/pricing.ts`, shared by the till, the server and the demo data):
+- The customer gets the lowest of shelf price, bulk price and any live deal; nothing stacks.
+- Tint fees are charged on top unchanged, and the cashier's manual discount still applies after.
+- The till keeps the deals it has (they start and stop offline too) and refreshes them every minute.
+- The website feed sends `price` (deal applied), `wasPrice`, `deal`, `bulkPrices` and a `deals` list for banners.
+  Web orders are priced on the server, never from the site.
+- Each sold line stores the shelf price, the rule used (`deal`/`bulk`), the deal and a note. Receipts print
+  "\* BLACK FRIDAY · 15% off (was …)" and "You saved". eTIMS receives the shelf price with the saving as an item
+  discount.
+
+## Stock takes, monthly stock report and shelf life
+
+**Stock takes** (Stock → Stock takes): start one for everything or chosen categories, with a blind count (the default)
+or with expected quantities shown.
+- Expected quantities are saved at the start, and the shop keeps trading during the count. Each count is compared
+  with what the system expected at the moment it was counted: the snapshot plus sales and deliveries since.
+- Any staff member counts on a phone at `/count/<id>`. It has search and barcode scan, +/− buttons, a "not counted
+  yet" filter and saves as you go. Paper count sheets are at `/count/<id>/sheet`.
+- A manager reviews the differences (short, over and net at buying price) and posts them as `count` movements.
+  Uncounted items are left alone. Each stock take also downloads as Excel.
+
+**Monthly stock report** (`/api/admin/reports/stock?month=YYYY-MM`):
+- For each item, at buying price: start, received, sold, returned, expired, damaged, stock-take difference,
+  corrections and end. A Check column (start + movements − end) must be 0.
+- A value bridge from start to end, by category with days of stock, and the biggest losses.
+- The stock take's counts, expiring stock and write-offs.
+- A reorder list (a month's sales at this month's rate, at least back to twice the reorder level).
+- Checks: every stock level equals the sum of its history, and batches never exceed stock.
+
+**Shelf life** (Stock → Shelf life): the receive page takes the **batch number and expiry date** from each tin. Every
+delivery becomes a batch (`stock_batches`).
+- Stock going out comes from the batch that **expires first** (FEFO), and voids put tins back into the batch they came
+  from. Every unit in or out is in `batch_movements`, tied to its sale.
+- Each batch shows received, sold, written off and left, and every sale it went to. If the batch is recalled, it
+  lists the customers who bought from it.
+- The shelf-life page shows expired stock still on the shelf, stock expiring within 30 and 90 days, and **what won't
+  sell in time** at the current selling rate.
+- From the shelf-life page: write off a batch (the movement reason is `expired`), or open a prefilled clearance deal
+  for that item until its expiry date.
+- Count sheets and the counting screen show each item's batches and flag expired tins. Stock that arrived before
+  batches were recorded is still counted normally and listed as "not tracked yet".
 
 ## Suppliers & what Metumi owes
 
@@ -194,6 +302,10 @@ dialog pick that printer, paper 80 mm, margins none. Kiosk mode (`--kiosk-printi
 - an opening stock count, then deliveries from Crown, Basco and a hardware supplier, with supplier invoices and payments (one overdue)
 - 24 regular customers, including contractors on credit
 - around 550 till sales with tinted paint and every payment method, credit repayments, web orders, and a couple of voids
+- bulk prices on 20L and 4L emulsions, and three deals: a past "Brush & roller week", **Black Friday weekend**
+  (15% off Crown and DuraCoat, running from yesterday to three days from now) and an upcoming festive deal
+- a batch number and expiry date for every delivery (tools have none), with a few batches expired or close to it
+- this month's stock take, counted and posted through the real stock-take code, with a handful of differences
 
 All stock moves through the normal ledger, so stock, reports and credit reconcile. While it's loaded, a
 **Demo data** banner shows in the back office and on the till.
@@ -201,7 +313,7 @@ All stock moves through the normal ledger, so stock, reports and credit reconcil
 | | Vercel (project env `DEMO_DATA`, then redeploy) | Locally |
 |---|---|---|
 | Load once (wipes existing transactions; refuses if there are over 300 real sales) | `load` | `npm run demo:load` |
-| Replace with a fresh set ending today | `reload` | `npx tsx --env-file=.env.local scripts/demo-data.ts reload` |
+| Replace with a fresh set ending today | `reload` | `npx tsx --conditions=react-server --env-file=.env.local scripts/demo-data.ts reload` |
 | Remove everything it added (sales, stock, customers, buying prices, demo cashiers) | `clear` | `npm run demo:clear` |
 
 Demo cashiers: **Beatrice Atieno** (PIN 2468) and **Collins Kiprop** (PIN 1357). **Clear the demo data and remove

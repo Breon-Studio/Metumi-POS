@@ -16,6 +16,9 @@ import { sql } from "drizzle-orm";
 import { db, pool, schema as s } from "../src/db";
 import { suggestTier } from "../src/lib/tint";
 import { hashSecret } from "../src/lib/auth-crypto";
+import { priceLines, type DealRule, type PriceTier } from "../src/lib/pricing";
+// server modules need: tsx --conditions=react-server (see package.json)
+import { postTake, recordCount, startTake, takeLines } from "../src/server/stock-take";
 
 const DAYS = 42;
 const MARKER = "demo_data";
@@ -135,6 +138,8 @@ const mpesaCode = (d: Date) => {
 type Sku = {
   id: number;
   productId: number;
+  brandId: number | null;
+  categoryId: number | null;
   product: string;
   brand: string;
   category: string;
@@ -187,7 +192,7 @@ function costFactor(category: string, label: string): number {
 async function loadCatalogue(): Promise<Sku[]> {
   const rows = (
     await db.execute(sql`
-      select k.id, k.product_id, p.name product, coalesce(br.display_name, br.name, '') brand, coalesce(c.name,'') category,
+      select k.id, k.product_id, p.brand_id, p.category_id, p.name product, coalesce(br.display_name, br.name, '') brand, coalesce(c.name,'') category,
              p.tint_mode, coalesce(p.chart_id, br.chart_id) chart, k.label, k.pack_unit, k.base_id, b.name base_name,
              coalesce(b.tier, 0) base_tier, coalesce(b.sell_untinted, true) sell_untinted,
              (select count(*) from product_bases pb where pb.product_id = p.id) > 1 multi_base,
@@ -207,6 +212,8 @@ async function loadCatalogue(): Promise<Sku[]> {
     return {
       id: Number(r.id),
       productId: Number(r.product_id),
+      brandId: r.brand_id == null ? null : Number(r.brand_id),
+      categoryId: r.category_id == null ? null : Number(r.category_id),
       product: String(r.product),
       brand: String(r.brand),
       category,
@@ -237,6 +244,13 @@ async function clearTransactional() {
   await db.execute(sql`delete from supplier_ledger`);
   await db.execute(sql`delete from payments`);
   await db.execute(sql`delete from sale_lines`);
+  // demo promotions and bulk prices (a demo database only; real deals are made in Back office → Deals)
+  await db.execute(sql`delete from deals`);
+  await db.execute(sql`delete from sku_price_tiers`);
+  await db.execute(sql`delete from stock_take_lines`);
+  await db.execute(sql`delete from stock_takes`);
+  await db.execute(sql`delete from batch_movements`);
+  await db.execute(sql`delete from stock_batches`);
   await db.execute(sql`delete from stock_movements`);
   await db.execute(sql`delete from sales`);
   await db.execute(sql`delete from stock_levels`);
@@ -300,10 +314,135 @@ async function backfillTestSignatures() {
   console.log(`eTIMS test mode: gave ${rows.length} demo sales simulated KRA signatures.`);
 }
 
+/** Fields added after the demo generator was written: frozen tax type, shelf price, void time. Idempotent. */
+async function backfillAuditFields() {
+  await db.execute(sql`update sale_lines l set tax_type = coalesce(p.tax_type, 'B') from skus k join products p on p.id = k.product_id where k.id = l.sku_id and l.tax_type is null`);
+  await db.execute(sql`update sale_lines set list_price = unit_price where list_price is null`);
+  await db.execute(sql`
+    update sales s set voided_at = coalesce((select min(m.created_at) from stock_movements m where m.sale_id = s.id and m.reason in ('sale_void','web_order_cancel')), s.updated_at)
+    where s.status in ('voided','cancelled') and s.voided_at is null`);
+}
+
+/** Bulk prices on the big tins, and three promotions: one past, Black Friday weekend running now, one coming up. */
+async function demoPricing(skus: Sku[], adminId: number) {
+  const tiers = new Map<number, PriceTier[]>();
+  const step = (price: number, f: number) => roundTo(price * f, price > 2000 ? 50 : 10);
+  for (const k of skus) {
+    if (k.tintMode === "none" && k.category !== "Interior Emulsion" && k.category !== "Exterior Paint") continue;
+    if (k.label === "20L") tiers.set(k.id, [{ minQty: 4, price: step(k.price, 0.95) }, { minQty: 10, price: step(k.price, 0.92) }]);
+    else if (k.label === "4L") tiers.set(k.id, [{ minQty: 6, price: step(k.price, 0.95) }]);
+  }
+  for (const [skuId, ts] of tiers) for (const t of ts) if (t.price >= (skus.find((k) => k.id === skuId)?.price ?? 0)) tiers.delete(skuId);
+  await chunked([...tiers.entries()].flatMap(([skuId, ts]) => ts.map((t) => ({ skuId, minQty: t.minQty, price: t.price }))), 500, (c) => db.insert(s.skuPriceTiers).values(c));
+
+  const brandIds = (await db.execute(sql`select id from brands where name in ('Crown', 'Basco')`)).rows.map((r) => Number((r as { id: number }).id));
+  const [tools] = (await db.execute(sql`select id from categories where name = 'Accessories & Tools'`)).rows as { id: number }[];
+  const rows: (typeof s.deals.$inferInsert)[] = [
+    { name: "Brush & roller week", badge: "TOOLS WEEK", description: "20% off brushes, rollers and trays", startsAt: dayStartUtc(-20), endsAt: dayStartUtc(-13), inStore: true, onWeb: false, kind: "percent", value: 20, scope: "categories", targetIds: tools ? [Number(tools.id)] : [] },
+    { name: "Black Friday weekend", badge: "BLACK FRIDAY", description: "15% off all Crown and DuraCoat paint, in store and online", startsAt: dayStartUtc(-1), endsAt: new Date(dayStartUtc(3).getTime() - 60_000), inStore: true, onWeb: true, kind: "percent", value: 15, scope: "brands", targetIds: brandIds },
+    { name: "Festive season", badge: "FESTIVE", description: "10% off everything", startsAt: dayStartUtc(17), endsAt: dayStartUtc(33), inStore: true, onWeb: true, kind: "percent", value: 10, scope: "all", targetIds: [] },
+  ];
+  const inserted = await db.insert(s.deals).values(rows.map((r) => ({ ...r, createdBy: adminId, createdAt: dayStartUtc(-25) }))).returning();
+  const deals: DealRule[] = inserted.map((d) => ({ id: d.id, name: d.name, badge: d.badge, startsAt: d.startsAt.toISOString(), endsAt: d.endsAt.toISOString(), inStore: d.inStore, onWeb: d.onWeb, kind: d.kind, value: d.value, minQty: Number(d.minQty), scope: d.scope, targetIds: d.targetIds, active: d.active }));
+  return { tiers, deals };
+}
+
+/**
+ * Batches for the demo: every delivery gets a batch number and an expiry date (tools don't expire),
+ * then the movements are replayed first-to-expire, exactly as the live system does it.
+ * The opening stock is older, so a few tins are expired or close to it.
+ */
+async function demoBatches(
+  moves: { t: Date; skuId: number; delta: number; reason: string; saleId?: string; note?: string; unitCost?: number }[],
+  skus: Sku[],
+  locationId: number,
+  receiptIds: Map<string, number>,
+) {
+  const skuById = new Map(skus.map((k) => [k.id, k]));
+  const dayMs = 86400_000;
+  type B = { skuId: number; batchNo: string | null; expiresOn: string | null; source: string; receiptKey: string | null; unitCost: number | null; qtyIn: number; qtyLeft: number; receivedAt: Date };
+  const batches: B[] = [];
+  const bms: { b: number; saleId: string | null; reason: string; qty: number; t: Date }[] = [];
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const lot = (k: Sku, t: Date) => `${(k.brand || "GN").replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase()}${String(t.getUTCFullYear()).slice(2)}${String(t.getUTCMonth() + 1).padStart(2, "0")}-${int(1000, 9999)}`;
+  const sorted = [...moves].sort((a, b) => a.t.getTime() - b.t.getTime());
+  const level = new Map<number, number>();
+  for (const m of sorted) {
+    const k = skuById.get(m.skuId);
+    if (!k) continue;
+    const before = level.get(k.id) ?? 0;
+    level.set(k.id, before + m.delta);
+    if (m.delta > 0 && (m.reason === "receive" || m.reason === "opening")) {
+      const expires = k.category === "Accessories & Tools" ? null : m.reason === "opening"
+        ? new Date(m.t.getTime() + (chance(0.025) ? int(30, 40) : chance(0.05) ? int(60, 110) : int(330, 1000)) * dayMs)
+        : new Date(m.t.getTime() + int(270, 900) * dayMs);
+      batches.push({ skuId: k.id, batchNo: expires ? lot(k, new Date((expires?.getTime() ?? 0) - 730 * dayMs)) : null, expiresOn: expires ? iso(expires) : null, source: m.reason, receiptKey: m.note ?? null, unitCost: m.unitCost ?? null, qtyIn: m.delta, qtyLeft: m.delta, receivedAt: m.t });
+      bms.push({ b: batches.length - 1, saleId: null, reason: m.reason, qty: m.delta, t: m.t });
+      const deficit = Math.max(0, Math.min(m.delta, -before)); // covers units sold while the system showed none
+      if (deficit) {
+        batches[batches.length - 1].qtyLeft -= deficit;
+        bms.push({ b: batches.length - 1, saleId: null, reason: "adjustment", qty: -deficit, t: m.t });
+      }
+    } else if (m.delta < 0) {
+      let need = -m.delta;
+      const open = batches
+        .map((b, i) => ({ b, i }))
+        .filter((x) => x.b.skuId === k.id && x.b.qtyLeft > 0)
+        .sort((x, y) => (x.b.expiresOn ?? "9999").localeCompare(y.b.expiresOn ?? "9999") || x.b.receivedAt.getTime() - y.b.receivedAt.getTime());
+      for (const { b, i } of open) {
+        if (need <= 0) break;
+        const take = Math.min(need, b.qtyLeft);
+        b.qtyLeft -= take;
+        need -= take;
+        bms.push({ b: i, saleId: m.saleId ?? null, reason: m.reason, qty: -take, t: m.t });
+      }
+    } else if (m.delta > 0 && m.saleId) {
+      let back = m.delta;
+      for (const x of bms.filter((y) => y.saleId === m.saleId && y.qty < 0 && batches[y.b].skuId === k.id)) {
+        if (back <= 0) break;
+        const q = Math.min(back, -x.qty);
+        batches[x.b].qtyLeft += q;
+        back -= q;
+        bms.push({ b: x.b, saleId: m.saleId, reason: m.reason, qty: q, t: m.t });
+      }
+    }
+  }
+  const ids: number[] = [];
+  await chunked(batches, 300, async (c) => {
+    const rows = await db
+      .insert(s.stockBatches)
+      .values(c.map((b) => ({ skuId: b.skuId, locationId, batchNo: b.batchNo, expiresOn: b.expiresOn, source: b.source, receiptId: b.receiptKey ? (receiptIds.get(b.receiptKey) ?? null) : null, unitCost: b.unitCost, qtyIn: b.qtyIn, qtyLeft: b.qtyLeft, receivedAt: b.receivedAt })))
+      .returning({ id: s.stockBatches.id });
+    ids.push(...rows.map((r) => r.id));
+  });
+  await chunked(bms, 500, (c) =>
+    db.insert(s.batchMovements).values(c.map((x) => ({ batchId: ids[x.b], saleId: x.saleId, reason: x.reason as (typeof s.movementReasonEnum.enumValues)[number], qtyDelta: x.qty, createdAt: x.t }))),
+  );
+  const soon = batches.filter((b) => b.qtyLeft > 0 && b.expiresOn && b.expiresOn < iso(new Date(Date.now() + 90 * dayMs))).length;
+  console.log(`Batches: ${batches.length} (${soon} with stock expiring within 90 days or already expired).`);
+}
+
+/** This month's stock take, counted and posted through the real stock-take code: most items match, a few are short. */
+async function demoStockTake(locationId: number, adminId: number) {
+  const label = new Date().toLocaleDateString("en-KE", { month: "long", year: "numeric", timeZone: "Africa/Nairobi" });
+  const id = await startTake({ name: `${label} stock take`, locationId, categoryIds: [], blind: true, userId: adminId });
+  const lines = await takeLines(id);
+  const stocked = lines.filter((l) => l.expectedQty > 0);
+  const off = new Set(Array.from({ length: Math.min(9, stocked.length) }, () => stocked[int(0, stocked.length - 1)].id));
+  for (const l of lines) {
+    let q = Math.max(0, l.expectedQty);
+    if (off.has(l.id)) q = Math.max(0, q + (chance(0.25) ? 1 : -int(1, 2)));
+    await recordCount(id, l.id, q, adminId);
+  }
+  const posted = await postTake(id, adminId);
+  console.log(`Stock take: ${lines.length} items counted, ${posted} difference(s) posted.`);
+}
+
 async function loadDemo() {
   const marked = (await db.execute(sql`select 1 from counters where key = ${MARKER}`)).rows.length > 0;
   if (marked) {
     console.log("Demo data already loaded; skipping. (DEMO_DATA=clear removes it.)");
+    await backfillAuditFields();
     await backfillTestSignatures();
     return;
   }
@@ -344,6 +483,8 @@ async function loadDemo() {
     staff.push(row);
   }
   const admin = (await db.execute(sql`select id, name from users where username = 'admin'`)).rows[0] as { id: number; name: string };
+  const pricing = await demoPricing(skus, admin.id);
+  const skuById = new Map(skus.map((k) => [k.id, k]));
 
   // buying prices & reorder levels
   await chunked(skus, 200, async (chunk) => {
@@ -460,7 +601,7 @@ async function loadDemo() {
   const description = (k: Sku, tinted: boolean) =>
     [k.product, k.label, k.baseName && (tinted ? `${k.baseName} base` : k.baseName)].filter(Boolean).join(" · ");
 
-  const buildLines = (saleId: string, contractor: boolean, n: number, allowShortage: boolean, tintOnly = false) => {
+  const buildLines = (saleId: string, contractor: boolean, n: number, allowShortage: boolean, t: Date, channel: "store" | "web", tintOnly = false) => {
     const out: (typeof s.saleLines.$inferInsert)[] = [];
     for (let i = 0; i < n * 3 && out.length < n; i++) {
       const p = pickSku(contractor, tintOnly && i === 0);
@@ -493,7 +634,23 @@ async function loadDemo() {
         baseName: sku.tintMode === "tint" ? sku.baseName : null,
       });
     }
-    return out;
+    // the same bulk prices and deals the till and website apply
+    return priceLines(
+      out.map((l) => ({ ...l, qty: Number(l.qty) })),
+      (l) => {
+        const k = skuById.get(l.skuId)!;
+        return { skuId: k.id, productId: k.productId, brandId: k.brandId, categoryId: k.categoryId, listPrice: k.price };
+      },
+      { tiersOf: (id) => pricing.tiers.get(id), deals: pricing.deals, channel, at: t },
+    ).map(({ price, ...l }) => ({
+      ...l,
+      unitPrice: price.unitPrice,
+      listPrice: price.listPrice,
+      priceRule: price.rule,
+      priceNote: price.note,
+      dealId: price.dealId,
+      lineTotal: Math.round(l.qty * (price.unitPrice + (l.tintFee ?? 0))),
+    }));
   };
 
   for (const c of CUSTOMERS) if (c.openingBalance) balance.set(c.id!, c.openingBalance);
@@ -518,7 +675,7 @@ async function loadDemo() {
       const contractor = cust?.kind === "contractor";
       const saleId = randomUUID();
       const nLines = contractor ? int(2, 5) : cust?.kind === "painter" ? int(1, 4) : weighted([1, 2, 3, 4], (x) => [5, 4, 2, 1][x - 1]);
-      const saleLines = buildLines(saleId, contractor, nLines, true);
+      const saleLines = buildLines(saleId, contractor, nLines, true, t, "store");
       if (!saleLines.length) continue;
       const subtotal = saleLines.reduce((a, l) => a + l.lineTotal, 0);
       const discount = contractor && subtotal > 15000 && chance(0.5) ? roundTo(subtotal * 0.05, 50) : 0;
@@ -632,7 +789,7 @@ async function loadDemo() {
       if (t.getTime() < now.getTime()) {
         const buyer = chance(0.6) ? { name: pick(WEB_BUYERS), existing: null as DemoCustomer | null } : { name: "", existing: weighted(CUSTOMERS.filter((c) => c.kind === "home"), (c) => c.freq) };
         const saleId = randomUUID();
-        const webLines = buildLines(saleId, false, int(1, 3), false, true);
+        const webLines = buildLines(saleId, false, int(1, 3), false, t, "web", true);
         if (webLines.length) {
           let customerId = buyer.existing?.id;
           const name = buyer.existing?.name ?? buyer.name;
@@ -773,6 +930,7 @@ async function loadDemo() {
     };
   });
   await chunked(moveRows, 500, (c) => db.insert(s.stockMovements).values(c));
+  await demoBatches(moves, skus, locationId, receiptIds);
   const levels = [...running.entries()].map(([skuId, qty]) => ({ skuId, locationId, qty, updatedAt: now }));
   await chunked(levels, 500, (c) => db.insert(s.stockLevels).values(c));
 
@@ -787,7 +945,9 @@ async function loadDemo() {
     `Demo data loaded: ${posNo} till sales, ${webNo} web orders, ${CUSTOMERS.length} regular customers, ${receipts.length} deliveries, KES ${owed.toLocaleString()} on credit.`,
   );
   console.log(`Demo cashiers: ${DEMO_STAFF.map((u) => `${u.name} (PIN ${u.pin})`).join(", ")}`);
+  await backfillAuditFields();
   await backfillTestSignatures();
+  await demoStockTake(locationId, admin.id);
 }
 
 const mode = process.argv[2] ?? process.env.DEMO_DATA ?? "";

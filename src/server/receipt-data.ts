@@ -48,6 +48,8 @@ export async function receiptDataFor(saleId: string, copy = true): Promise<Recei
       unitPrice: l.unitPrice + l.tintFee,
       total: l.lineTotal,
       taxType: effectiveTaxType(taxType, business.vatRegistered),
+      priceNote: l.priceNote,
+      listPrice: l.priceRule && l.listPrice != null ? l.listPrice + l.tintFee : null,
     })),
     subtotal: sale.subtotal,
     discount: sale.discount,

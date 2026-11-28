@@ -18,7 +18,7 @@ export type ReceiptData = {
   soldAt: string | Date;
   cashier?: string | null;
   customer?: { name?: string | null; phone?: string | null; kraPin?: string | null } | null;
-  lines: { description: string; colour?: string | null; qty: number; unitPrice: number; total: number; taxType: TaxType }[];
+  lines: { description: string; colour?: string | null; qty: number; unitPrice: number; total: number; taxType: TaxType; /** deal or bulk price, with the shelf price it replaced */ priceNote?: string | null; listPrice?: number | null }[];
   subtotal: number;
   discount: number;
   total: number;
@@ -111,6 +111,12 @@ export function TaxReceipt({ r }: { r: ReceiptData }) {
         <div key={i} className="mb-1">
           <div>{l.description}</div>
           {l.colour && <div>Colour: {l.colour}</div>}
+          {l.priceNote && (
+            <div>
+              * {l.priceNote}
+              {l.listPrice ? ` (was ${money(l.listPrice)})` : ""}
+            </div>
+          )}
           <Row
             l={`${l.qty} x ${money(l.unitPrice)}`}
             r={
@@ -122,6 +128,7 @@ export function TaxReceipt({ r }: { r: ReceiptData }) {
         </div>
       ))}
       <Rule />
+      {savings(r) > 0 && <Row l="You saved (deals & bulk)" r={money(savings(r))} />}
       {r.discount > 0 && (
         <>
           <Row l="Subtotal" r={money(r.subtotal)} />
@@ -173,4 +180,9 @@ export function TaxReceipt({ r }: { r: ReceiptData }) {
       <div className="text-center">Thank you for shopping with us</div>
     </div>
   );
+}
+
+/** what deals and bulk prices took off the shelf price */
+function savings(r: ReceiptData) {
+  return r.lines.reduce((a, l) => a + (l.listPrice && l.listPrice > l.unitPrice ? Math.round((l.listPrice - l.unitPrice) * l.qty) : 0), 0);
 }
