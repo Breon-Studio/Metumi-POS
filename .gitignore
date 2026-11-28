@@ -41,3 +41,7 @@ yarn-error.log*
 next-env.d.ts
 .env.local
 !.env.example
+
+# generated from brand/ by `npm run brand` (runs before dev and build)
+/public/logo.png
+/public/manifest.webmanifest

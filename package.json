@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "tsx scripts/brand.ts && next dev",
     "build": "tsx scripts/brand.ts && next build",
     "brand": "tsx scripts/brand.ts",
     "start": "next start",
