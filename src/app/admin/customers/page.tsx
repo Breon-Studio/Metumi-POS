@@ -127,6 +127,7 @@ export default async function CustomersPage(props: PageProps<"/admin/customers">
             <input name="name" required placeholder="Full name" className={`${input} w-full`} />
             <input name="phone" placeholder="Phone, e.g. 0712 345 678" inputMode="tel" className={`${input} w-full`} />
             <input name="company" placeholder="Company / site (optional)" className={`${input} w-full`} />
+            <input name="kraPin" placeholder="KRA PIN (for tax invoices)" className={`${input} w-full font-mono uppercase`} />
             <input name="email" type="email" placeholder="Email (optional)" className={`${input} w-full`} />
             <label className="flex items-center gap-2">
               <input type="checkbox" name="creditAllowed" /> Allow buying on credit

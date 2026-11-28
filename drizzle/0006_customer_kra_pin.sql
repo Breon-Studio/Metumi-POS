@@ -1,0 +1,1 @@
+ALTER TABLE "customers" ADD COLUMN "kra_pin" text;

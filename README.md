@@ -154,6 +154,39 @@ payment terms), the next due date and the last delivery. Add suppliers there, or
   so old deliveries keep their supplier. A supplier who is still owed money can't be removed.
 - Payables live in an append-only `supplier_ledger` (invoice / payment / adjustment). The balance is its sum.
 
+## KRA eTIMS tax invoices (ETR receipts)
+
+Every completed till sale, and every web order when it's collected or delivered, is sent to **KRA eTIMS**.
+KRA's reply is saved on the sale and printed on an 80 mm tax invoice. The reply has the control unit (SCU) id,
+CU invoice number, internal data, receipt signature and a verification QR code. The receipt also shows
+Metumi's KRA PIN, the customer's KRA PIN (contractors need it to claim input VAT), a tax code per item, and the
+VAT breakdown.
+
+- **Never blocks a sale.** The till waits up to 8 s for KRA. If eTIMS is slow or down, the sale is still
+  recorded and marked *waiting*. It's retried automatically after every later sale, and from Back office →
+  KRA eTIMS. Receipts print "signature pending" until it's signed, and a signed copy can be reprinted from
+  the sale page (`/receipt/<sale id>`). Offline sales are signed when the till reconnects.
+- **Voids** of signed sales issue an eTIMS **credit note** (refund receipt referencing the original invoice).
+- **Items** are registered with KRA the first time each SKU is sold. KRA item classification defaults per
+  category (in `src/server/etims/index.ts`; confirm with the integrator). Products carry a tax type: B = 16%
+  by default; A exempt, C zero-rated, D non-VAT, E 8%.
+- **Route:** a KRA-certified integrator. The adapter speaks KRA's standard OSCU format (`saveItems`,
+  `saveSales`), which most integrators accept as-is. A direct OSCU connection uses the same code. If the
+  chosen integrator uses its own format, only `src/server/etims/oscu.ts` changes.
+
+| Variable | |
+|---|---|
+| `ETIMS_MODE` | `off`, `test` (simulated signatures, receipts marked *TEST MODE: NOT A VALID TAX INVOICE*) or `live` |
+| `ETIMS_BASE_URL` | integrator / OSCU API base URL |
+| `ETIMS_PIN`, `ETIMS_BRANCH_ID` | Metumi's KRA PIN, branch (`00` = head office) |
+| `ETIMS_CMC_KEY`, `ETIMS_DEVICE_SERIAL` | issued when the eTIMS device is initialised (secret) |
+| `ETIMS_API_KEY`, `ETIMS_API_KEY_HEADER` | integrator's API key, if any (secret) |
+| `VAT_REGISTERED` | `true` (default) / `false` (prints "Not VAT registered", items sent as non-VAT) |
+| `BUSINESS_NAME`, `BUSINESS_ADDRESS`, `BUSINESS_PHONE` | receipt header |
+
+Printing: an 80 mm thermal printer (USB or network) set as the till's default printer. In Chrome's print
+dialog pick that printer, paper 80 mm, margins none. Kiosk mode (`--kiosk-printing`) skips the dialog.
+
 ## Demo data
 
 `scripts/demo-data.ts` fills the system with about six weeks of invented trading so it can be seen working:

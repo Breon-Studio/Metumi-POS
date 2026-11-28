@@ -1,4 +1,6 @@
 import type { CatProduct, CatSku, CatBase } from "@/server/catalogue";
+import type { EtimsSignature } from "@/db/schema";
+import type { ReceiptBusinessInfo } from "@/components/TaxReceipt";
 
 export type { CatProduct, CatSku, CatBase };
 
@@ -7,6 +9,7 @@ export type PosCustomer = {
   name: string;
   phone: string | null;
   company: string | null;
+  kraPin: string | null;
   /** cash | mpesa | card | credit */
   preferredMethod: string | null;
   mpesaPhone: string | null;
@@ -32,6 +35,8 @@ export type Bootstrap = {
   customers: PosCustomer[];
   /** sample data is loaded (show a badge) */
   demo?: boolean;
+  /** printed at the top of every receipt */
+  business: ReceiptBusinessInfo;
 };
 
 export type CartLine = {
@@ -72,6 +77,10 @@ export type CompletedSale = {
   customerPhone?: string;
   /** balance on account after this sale, when it was a customer's sale */
   customerBalance?: number | null;
+  customerKraPin?: string | null;
+  /** KRA eTIMS signing result */
+  etimsStatus: string;
+  etims?: EtimsSignature | null;
   cashier: string;
   synced: boolean;
 };

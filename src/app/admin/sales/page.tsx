@@ -5,7 +5,7 @@ import { PageHeader, StatusPill, btnGhost, input, td, th } from "@/components/ui
 import { kes } from "@/lib/units";
 import { todayInNairobi } from "@/lib/dates";
 
-type Row = { id: string; number: string; channel: string; status: string; sold_at: string; total: number; cashier: string | null; customer: string | null; methods: string | null; stock_warning: boolean };
+type Row = { id: string; number: string; channel: string; status: string; sold_at: string; total: number; cashier: string | null; customer: string | null; methods: string | null; stock_warning: boolean; etims_status: string };
 
 export default async function SalesPage(props: PageProps<"/admin/sales">) {
   const sp = await props.searchParams;
@@ -16,7 +16,7 @@ export default async function SalesPage(props: PageProps<"/admin/sales">) {
 
   const rows = (
     await db.execute(sql`
-      select s.id, s.number, s.channel, s.status, s.sold_at, s.total, u.name cashier, s.customer_name customer, s.stock_warning,
+      select s.id, s.number, s.channel, s.status, s.sold_at, s.total, u.name cashier, s.customer_name customer, s.stock_warning, s.etims_status,
              (select string_agg(distinct p.method::text, ', ') from payments p where p.sale_id = s.id) methods
       from sales s left join users u on u.id = s.cashier_id
       where (s.sold_at at time zone 'Africa/Nairobi')::date between ${from}::date and ${to}::date
@@ -37,7 +37,7 @@ export default async function SalesPage(props: PageProps<"/admin/sales">) {
       </form>
       <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
         <table className="w-full">
-          <thead className="border-b border-line bg-cream"><tr><th className={th}>Receipt</th><th className={th}>When</th><th className={th}>Status</th><th className={th}>Paid by</th><th className={th}>Cashier / customer</th><th className={`${th} text-right`}>Total</th></tr></thead>
+          <thead className="border-b border-line bg-cream"><tr><th className={th}>Receipt</th><th className={th}>When</th><th className={th}>Status</th><th className={th}>Paid by</th><th className={th}>KRA</th><th className={th}>Cashier / customer</th><th className={`${th} text-right`}>Total</th></tr></thead>
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-stone-50">
@@ -45,11 +45,12 @@ export default async function SalesPage(props: PageProps<"/admin/sales">) {
                 <td className={td}>{new Date(r.sold_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}</td>
                 <td className={td}><StatusPill status={r.status} /></td>
                 <td className={td}>{r.methods?.replaceAll("_", " ") ?? "—"}</td>
+                <td className={td}>{r.etims_status === "signed" ? <span className="text-emerald-700">✓ signed</span> : r.etims_status === "off" ? <span className="text-stone-400">—</span> : <span className={r.etims_status === "failed" ? "text-brand-700" : "text-amber-700"}>{r.etims_status}</span>}</td>
                 <td className={td}>{[r.cashier, r.customer].filter(Boolean).join(" · ")}</td>
                 <td className={`${td} text-right font-medium`}>{kes(r.total)}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={6} className={`${td} text-center text-stone-500`}>No sales in this period.</td></tr>}
+            {!rows.length && <tr><td colSpan={7} className={`${td} text-center text-stone-500`}>No sales in this period.</td></tr>}
           </tbody>
         </table>
       </div>

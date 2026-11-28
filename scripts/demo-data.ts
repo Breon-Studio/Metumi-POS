@@ -244,7 +244,7 @@ async function clearTransactional() {
   await db.execute(sql`delete from mpesa_events`);
   await db.execute(sql`delete from customers`);
   await db.execute(sql`delete from suppliers`);
-  await db.execute(sql`delete from counters where key in ('WEB', ${MARKER})`);
+  await db.execute(sql`delete from counters where key in ('WEB', 'ETIMS_INVC', ${MARKER})`);
 }
 
 async function clearDemo() {
@@ -267,10 +267,44 @@ async function chunked<T>(rows: T[], size: number, fn: (chunk: T[]) => Promise<u
   for (let i = 0; i < rows.length; i += size) await fn(rows.slice(i, i + size));
 }
 
+/**
+ * In eTIMS test mode, give demo sales simulated KRA signatures so their receipts reprint as
+ * (test) tax invoices. Only touches unsigned demo sales; never runs in live mode.
+ */
+async function backfillTestSignatures() {
+  if ((process.env.ETIMS_MODE ?? "").toLowerCase() !== "test") return;
+  const pin = process.env.ETIMS_PIN || "P000000000T";
+  const branch = process.env.ETIMS_BRANCH_ID || "00";
+  const qrBase = process.env.ETIMS_QR_BASE || "https://etims.kra.go.ke/common/link/etims/receipt/indexEtimsReceiptData?Data=";
+  const rows = (
+    await db.execute(sql`select id, sold_at, status from sales where etims_status = 'off' and status in ('completed','fulfilled','voided') order by sold_at`)
+  ).rows as { id: string; sold_at: string; status: string }[];
+  if (!rows.length) return;
+  const [{ v }] = (await db.execute(sql`select coalesce((select value from counters where key = 'ETIMS_INVC'), 0)::int v`)).rows as { v: number }[];
+  let n = v;
+  const b32 = (len: number) => Array.from({ length: len }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[int(0, 31)]).join("");
+  const sig = (when: Date, invoiceNo: number) => {
+    const signature = b32(16);
+    return { invoiceNo, receiptNo: invoiceNo, totalReceiptNo: invoiceNo, internalData: b32(26), signature, cuId: "TESTCU0100000001", mrcNo: "TEST-MRC", signedAt: when.toISOString(), qrUrl: `${qrBase}${pin}${branch}${signature}`, mode: "test" as const };
+  };
+  for (const r of rows) {
+    const when = new Date(new Date(r.sold_at).getTime() + 2000);
+    const data = sig(when, ++n);
+    const refund = r.status === "voided" ? sig(new Date(when.getTime() + 15 * 60_000), ++n) : null;
+    await db
+      .update(s.sales)
+      .set({ etimsStatus: "signed", etimsInvoiceNo: data.invoiceNo, etimsData: data, etimsRefund: refund, etimsAttempts: 1 })
+      .where(sql`id = ${r.id}`);
+  }
+  await db.execute(sql`insert into counters (key, value) values ('ETIMS_INVC', ${n}) on conflict (key) do update set value = excluded.value`);
+  console.log(`eTIMS test mode: gave ${rows.length} demo sales simulated KRA signatures.`);
+}
+
 async function loadDemo() {
   const marked = (await db.execute(sql`select 1 from counters where key = ${MARKER}`)).rows.length > 0;
   if (marked) {
     console.log("Demo data already loaded; skipping. (DEMO_DATA=clear removes it.)");
+    await backfillTestSignatures();
     return;
   }
   const [{ n: existingSales }] = (await db.execute(sql`select count(*)::int n from sales`)).rows as { n: number }[];
@@ -753,6 +787,7 @@ async function loadDemo() {
     `Demo data loaded: ${posNo} till sales, ${webNo} web orders, ${CUSTOMERS.length} regular customers, ${receipts.length} deliveries, KES ${owed.toLocaleString()} on credit.`,
   );
   console.log(`Demo cashiers: ${DEMO_STAFF.map((u) => `${u.name} (PIN ${u.pin})`).join(", ")}`);
+  await backfillTestSignatures();
 }
 
 const mode = process.argv[2] ?? process.env.DEMO_DATA ?? "";

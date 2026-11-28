@@ -50,6 +50,7 @@ export async function updateCustomer(formData: FormData) {
       phone,
       email: f.email || null,
       company: f.company || null,
+      kraPin: f.kraPin || null,
       notes: f.notes || null,
       mpesaPhone: cleanPhone(f.mpesaPhone),
       preferredMethod: f.preferredMethod || null,

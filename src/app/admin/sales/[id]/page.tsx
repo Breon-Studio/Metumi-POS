@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { Card, PageHeader, StatusPill, btn, input, td, th } from "@/components/ui";
 import { kes } from "@/lib/units";
-import { recordOrderPayment, setOrderStatus, voidSaleAction } from "../actions";
+import Link from "next/link";
+import { recordOrderPayment, retryEtims, setOrderStatus, voidSaleAction } from "../actions";
 
 const CHART: Record<string, string> = { crown: "Crown", duracoat: "DuraCoat" };
 
@@ -76,6 +77,48 @@ export default async function SaleDetail(props: PageProps<"/admin/sales/[id]">) 
               </div>
             </Card>
           )}
+          <Card title="KRA eTIMS">
+            {sale.etimsStatus === "signed" && sale.etimsData ? (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <dt className="text-stone-500">Status</dt>
+                <dd className="font-medium text-emerald-700">Signed{sale.etimsData.mode === "test" ? " (test)" : ""}</dd>
+                <dt className="text-stone-500">CU invoice</dt>
+                <dd className="break-all font-mono text-xs">
+                  {sale.etimsData.cuId}/{sale.etimsData.receiptNo}
+                </dd>
+                <dt className="text-stone-500">Invoice no.</dt>
+                <dd className="font-mono text-xs">{sale.etimsData.invoiceNo}</dd>
+                <dt className="text-stone-500">Signed</dt>
+                <dd>{new Date(sale.etimsData.signedAt).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}</dd>
+                {sale.etimsRefund && (
+                  <>
+                    <dt className="text-stone-500">Credit note</dt>
+                    <dd className="font-mono text-xs">
+                      {sale.etimsRefund.cuId}/{sale.etimsRefund.receiptNo}
+                    </dd>
+                  </>
+                )}
+              </dl>
+            ) : sale.etimsStatus === "off" ? (
+              <p className="text-sm text-stone-500">{sale.channel === "web" && sale.status !== "fulfilled" ? "Signed when the order is collected or delivered." : "Not sent to eTIMS."}</p>
+            ) : (
+              <div className="space-y-2 text-sm">
+                <p className={sale.etimsStatus === "failed" ? "text-brand-700" : "text-amber-700"}>
+                  {sale.etimsStatus === "failed" ? "Rejected by eTIMS" : "Waiting for KRA"}
+                  {sale.etimsError && <span className="block text-xs text-stone-500">{sale.etimsError}</span>}
+                </p>
+                <form action={retryEtims}>
+                  <input type="hidden" name="id" value={sale.id} />
+                  <button className={btn}>Retry now</button>
+                </form>
+              </div>
+            )}
+            {sale.etimsError && sale.etimsStatus === "signed" && <p className="mt-2 text-xs text-brand-700">{sale.etimsError}</p>}
+            <Link href={`/receipt/${sale.id}`} className="mt-3 inline-block text-xs font-semibold uppercase tracking-[0.06em] text-brand-600 hover:underline">
+              Print receipt →
+            </Link>
+          </Card>
+
           <Card title="Payments">
             <ul className="space-y-1 text-sm">
               {pays.map((p) => (

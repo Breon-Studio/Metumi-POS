@@ -200,6 +200,7 @@ export function PosApp() {
     let synced = false;
     let finalNumber = number;
     let serverBalance: number | null = null;
+    let etims: { status: string; data?: CompletedSale["etims"] } = { status: (boot.business ?? FALLBACK_BUSINESS).etimsMode === "off" ? "off" : "pending" };
     try {
       const res = await fetch("/api/pos/sales", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await res.json().catch(() => ({}));
@@ -208,6 +209,7 @@ export function PosApp() {
         synced = true;
         finalNumber = j.number ?? number;
         serverBalance = typeof j.customerBalance === "number" ? j.customerBalance : null;
+        if (j.etims) etims = j.etims;
         if (j.stockWarning) setToast("Sold more than the system shows in stock. Check the count.");
       } else if (res.status === 422 || res.status === 400) {
         // the server refused this sale (e.g. M-Pesa not confirmed); don't keep retrying it
@@ -249,6 +251,9 @@ export function PosApp() {
       customerName: customer?.name,
       customerPhone: customer?.phone ?? undefined,
       customerBalance: balanceAfter,
+      customerKraPin: customer?.kraPin ?? null,
+      etimsStatus: etims.status,
+      etims: etims.data ?? null,
       cashier: boot.user.name,
       synced,
     });
@@ -424,7 +429,7 @@ export function PosApp() {
 
       {product && <ConfigureDialog product={product} colours={boot.colours} rules={boot.rules} onAdd={addLine} onClose={() => setConfiguring(null)} />}
       {paying && <PayDialog total={total} mpesa={boot.mpesa} online={online} reference={boot.terminal.code} defaultPhone="" customer={customer} onComplete={completeSale} onClose={() => setPaying(false)} />}
-      {receipt && <Receipt sale={receipt} location={boot.location.name} onClose={() => setReceipt(null)} />}
+      {receipt && <Receipt sale={receipt} business={boot.business ?? FALLBACK_BUSINESS} products={boot.products} onClose={() => setReceipt(null)} />}
     </div>
   );
 }
@@ -434,3 +439,13 @@ function toMsisdn(raw: string): string | null {
   const m = raw.replace(/\D/g, "").match(/^(?:254|0)?([17]\d{8})$/);
   return m ? `254${m[1]}` : null;
 }
+
+/** Used if this till's cached data is from before receipts carried the business header. */
+const FALLBACK_BUSINESS = {
+  name: "METUMI PAINTS CENTRE",
+  address: "Kiambu Road, Thindigua",
+  phone: "0759 169 436",
+  pin: "",
+  vatRegistered: true,
+  etimsMode: "off" as const,
+};

@@ -6,6 +6,7 @@ import { loadCatalogue, loadColours, loadRules } from "@/server/catalogue";
 import { mpesaMode } from "@/server/mpesa";
 import { loadPosCustomers } from "@/server/customers";
 import { demoDataLoaded } from "@/server/demo";
+import { receiptBusiness } from "@/server/etims/config";
 
 /** Everything the till needs to sell offline. Cached on the device. */
 export async function GET() {
@@ -39,5 +40,6 @@ export async function GET() {
     rules,
     customers,
     demo,
+    business: receiptBusiness(),
   });
 }

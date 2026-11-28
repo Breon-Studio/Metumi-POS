@@ -27,6 +27,8 @@ export type CatProduct = {
   category: string | null;
   chart: string | null;
   tintMode: "none" | "fixed" | "tint";
+  /** KRA eTIMS tax type (B = 16% VAT) */
+  taxType: string;
   fixedColours: { name: string; code?: string; hex: string }[] | null;
   description: string;
   image: string | null;
@@ -50,6 +52,7 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
       category: s.categories.name,
       categorySort: s.categories.sortOrder,
       tintMode: s.products.tintMode,
+      taxType: s.products.taxType,
       fixedColours: s.products.fixedColours,
       description: s.products.description,
       image: s.products.image,
@@ -108,6 +111,7 @@ export async function loadCatalogue(locationId: number): Promise<CatProduct[]> {
     category: p.category,
     chart: p.chart ?? p.brandChart ?? null,
     tintMode: p.tintMode,
+    taxType: p.taxType,
     fixedColours: p.fixedColours,
     description: p.description,
     image: p.image,

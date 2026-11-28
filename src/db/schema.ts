@@ -16,6 +16,20 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
+/** What KRA eTIMS returns when it signs an invoice (stored on the sale, printed on the receipt). */
+export type EtimsSignature = {
+  invoiceNo: number;
+  receiptNo: number;
+  totalReceiptNo: number;
+  internalData: string;
+  signature: string;
+  cuId: string;
+  mrcNo?: string;
+  signedAt: string;
+  qrUrl: string;
+  mode: "test" | "live";
+};
+
 /* ------------------------------------------------------------------ */
 /* Enums                                                               */
 /* ------------------------------------------------------------------ */
@@ -172,6 +186,13 @@ export const products = pgTable(
     fixedColours: jsonb("fixed_colours").$type<{ name: string; code?: string; hex: string }[]>(),
     featured: boolean("featured").notNull().default(false),
     webVisible: boolean("web_visible").notNull().default(true),
+    /**
+     * KRA eTIMS tax type: A = exempt, B = 16% VAT, C = zero-rated, D = non-VAT, E = 8% VAT.
+     * Paint and hardware are standard-rated (B).
+     */
+    taxType: text("tax_type").notNull().default("B"),
+    /** KRA eTIMS item classification code (UNSPSC-based). Null = use the category default. */
+    etimsClassCode: text("etims_class_code"),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -238,6 +259,9 @@ export const skus = pgTable(
     sortOrder: integer("sort_order").notNull().default(0),
     active: boolean("active").notNull().default(true),
     webVisible: boolean("web_visible").notNull().default(true),
+    /** item code registered with KRA eTIMS (set the first time this SKU is sold) */
+    etimsItemCode: text("etims_item_code").unique(),
+    etimsRegisteredAt: timestamp("etims_registered_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("skus_product_idx").on(t.productId)],
@@ -395,6 +419,8 @@ export const customers = pgTable(
     phone: text("phone").unique(),
     email: text("email"),
     company: text("company"),
+    /** customer's KRA PIN, printed on their eTIMS tax invoice so they can claim input VAT */
+    kraPin: text("kra_pin"),
     notes: text("notes"),
     /** last payment method the customer used: cash | mpesa | card | credit */
     preferredMethod: text("preferred_method"),
@@ -466,6 +492,16 @@ export const sales = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     /** set when a sale synced from an offline till pushed stock below zero */
     stockWarning: boolean("stock_warning").notNull().default(false),
+    /** KRA eTIMS: off | pending | signed | failed */
+    etimsStatus: text("etims_status").notNull().default("off"),
+    /** Metumi's sequential invoice number sent to eTIMS (invcNo) */
+    etimsInvoiceNo: integer("etims_invoice_no").unique(),
+    /** what KRA returned: receipt no., internal data, signature, control unit id, time, QR link */
+    etimsData: jsonb("etims_data").$type<EtimsSignature>(),
+    /** credit note issued when a signed sale is voided */
+    etimsRefund: jsonb("etims_refund").$type<EtimsSignature>(),
+    etimsError: text("etims_error"),
+    etimsAttempts: integer("etims_attempts").notNull().default(0),
   },
   (t) => [index("sales_sold_at_idx").on(t.soldAt), index("sales_status_idx").on(t.status)],
 );

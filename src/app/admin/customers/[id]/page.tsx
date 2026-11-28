@@ -156,6 +156,7 @@ export default async function CustomerPage(props: PageProps<"/admin/customers/[i
               <input name="phone" defaultValue={displayPhone(c.phone)} placeholder="Phone" className={`${input} w-full`} />
               <input name="mpesaPhone" defaultValue={displayPhone(c.mpesaPhone)} placeholder="M-Pesa number (if different)" className={`${input} w-full`} />
               <input name="company" defaultValue={c.company ?? ""} placeholder="Company / site" className={`${input} w-full`} />
+              <input name="kraPin" defaultValue={c.kraPin ?? ""} placeholder="KRA PIN (printed on their tax invoices)" className={`${input} w-full font-mono uppercase`} />
               <input name="email" type="email" defaultValue={c.email ?? ""} placeholder="Email" className={`${input} w-full`} />
               <select name="preferredMethod" defaultValue={c.preferredMethod ?? ""} className={`${input} w-full`}>
                 <option value="">Usual payment: not known</option>

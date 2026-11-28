@@ -36,6 +36,20 @@
       "when": 1795810772435,
       "tag": "0004_suppliers_payables",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795824875707,
+      "tag": "0005_etims",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795824922301,
+      "tag": "0006_customer_kra_pin",
+      "breakpoints": true
     }
   ]
 }

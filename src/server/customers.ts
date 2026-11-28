@@ -9,6 +9,7 @@ export type PosCustomer = {
   name: string;
   phone: string | null;
   company: string | null;
+  kraPin: string | null;
   preferredMethod: string | null;
   mpesaPhone: string | null;
   creditAllowed: boolean;
@@ -42,7 +43,7 @@ export async function balanceOf(tx: Tx | typeof db, customerId: number): Promise
 export async function loadPosCustomers(): Promise<PosCustomer[]> {
   const rows = (
     await db.execute(sql`
-      select c.id, c.name, c.phone, c.company, c.preferred_method, c.mpesa_phone, c.credit_allowed, c.credit_limit,
+      select c.id, c.name, c.phone, c.company, c.kra_pin, c.preferred_method, c.mpesa_phone, c.credit_allowed, c.credit_limit,
              coalesce((select sum(amount) from customer_ledger l where l.customer_id = c.id), 0)::int balance
       from customers c where c.active
       order by c.last_purchase_at desc nulls last, c.name`)
@@ -52,6 +53,7 @@ export async function loadPosCustomers(): Promise<PosCustomer[]> {
     name: String(r.name),
     phone: (r.phone as string) ?? null,
     company: (r.company as string) ?? null,
+    kraPin: (r.kra_pin as string) ?? null,
     preferredMethod: (r.preferred_method as string) ?? null,
     mpesaPhone: (r.mpesa_phone as string) ?? null,
     creditAllowed: Boolean(r.credit_allowed),
@@ -65,6 +67,13 @@ export const customerInput = z.object({
   phone: z.string().trim().max(20).optional().or(z.literal("")),
   email: z.string().trim().email().max(200).optional().or(z.literal("")),
   company: z.string().trim().max(120).optional().or(z.literal("")),
+  kraPin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[AP]\d{9}[A-Z]$/, "KRA PIN looks like P051234567X")
+    .optional()
+    .or(z.literal("")),
   notes: z.string().trim().max(1000).optional().or(z.literal("")),
   mpesaPhone: z.string().trim().max(20).optional().or(z.literal("")),
   preferredMethod: z.enum(["cash", "mpesa", "card", "credit"]).optional().or(z.literal("")),
@@ -87,6 +96,7 @@ export async function createCustomer(input: z.infer<typeof customerInput>) {
       phone,
       email: input.email || null,
       company: input.company || null,
+      kraPin: input.kraPin || null,
       notes: input.notes || null,
       mpesaPhone: mpesa,
       preferredMethod: input.preferredMethod || null,

@@ -159,6 +159,7 @@ function NewCustomer({
   const [name, setName] = useState(looksLikePhone ? "" : initial.trim());
   const [phone, setPhone] = useState(looksLikePhone ? initial.trim() : "");
   const [company, setCompany] = useState("");
+  const [kraPin, setKraPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -169,7 +170,7 @@ function NewCustomer({
       const res = await fetch("/api/pos/customers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, company }),
+        body: JSON.stringify({ name, phone, company, kraPin }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.issues?.[0] ?? j.error ?? "Could not save");
@@ -187,6 +188,7 @@ function NewCustomer({
       <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className="w-full rounded border border-line px-3 py-2 text-sm outline-none focus:border-brand-600" />
       <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone (also used for M-Pesa)" inputMode="tel" className="w-full rounded border border-line px-3 py-2 text-sm outline-none focus:border-brand-600" />
       <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company / site (optional)" className="w-full rounded border border-line px-3 py-2 text-sm outline-none focus:border-brand-600" />
+      <input value={kraPin} onChange={(e) => setKraPin(e.target.value.toUpperCase())} placeholder="KRA PIN for tax invoices (optional)" className="w-full rounded border border-line px-3 py-2 font-mono text-sm outline-none focus:border-brand-600" />
       {!online && <p className="text-xs text-amber-700">You&apos;re offline. New customers can be added once the connection is back.</p>}
       {error && <p className="text-xs text-brand-700">{error}</p>}
       <p className="text-xs text-stone-500">Credit is switched on by a manager in the back office.</p>
