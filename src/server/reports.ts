@@ -67,3 +67,16 @@ export async function dashboardTotals() {
     select id, name, status, coalesce(posted_at, started_at) at from stock_takes where status <> 'cancelled' order by started_at desc limit 1`);
   return { credit, stockValue: stock.value, lastTake: take ?? null };
 }
+
+/** What the till shows first: best-selling products (60 days) and most-mixed shades (90 days), best first. */
+export async function popularForTill() {
+  const products = await rows<{ id: number }>(sql`
+    select k.product_id id from sale_lines l join sales s on s.id = l.sale_id join skus k on k.id = l.sku_id
+    where s.status in ('completed','fulfilled') and s.sold_at > now() - interval '60 days'
+    group by 1 order by count(distinct s.id) desc limit 24`);
+  const colours = await rows<{ id: number }>(sql`
+    select l.colour_id id from sale_lines l join sales s on s.id = l.sale_id
+    where l.colour_id is not null and s.status in ('completed','fulfilled') and s.sold_at > now() - interval '90 days'
+    group by 1 order by count(*) desc limit 40`);
+  return { products: products.map((r) => Number(r.id)), colours: colours.map((r) => Number(r.id)) };
+}

@@ -8,6 +8,7 @@ import { loadPosCustomers } from "@/server/customers";
 import { demoDataLoaded } from "@/server/demo";
 import { receiptBusiness } from "@/server/etims/config";
 import { currentDeals } from "@/server/pricing";
+import { popularForTill } from "@/server/reports";
 
 /** Everything the till needs to sell offline. Cached on the device. */
 export async function GET() {
@@ -17,7 +18,7 @@ export async function GET() {
   if (!terminal) return Response.json({ error: "This device is not registered as a till" }, { status: 403 });
 
   const [location] = await db.select().from(s.locations).where(eq(s.locations.id, terminal.locationId));
-  const [products, colours, rules, last, customers, demo, deals] = await Promise.all([
+  const [products, colours, rules, last, customers, demo, deals, popular] = await Promise.all([
     loadCatalogue(terminal.locationId),
     loadColours(),
     loadRules(),
@@ -28,6 +29,7 @@ export async function GET() {
     loadPosCustomers(),
     demoDataLoaded(),
     currentDeals(),
+    popularForTill(),
   ]);
 
   return Response.json({
@@ -44,5 +46,6 @@ export async function GET() {
     demo,
     business: receiptBusiness(),
     deals,
+    popular,
   });
 }
