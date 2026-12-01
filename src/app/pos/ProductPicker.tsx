@@ -13,15 +13,18 @@ import { BRAND } from "@brand/brand";
  */
 export function ProductPicker({
   products,
+  popular,
   onPick,
   onQuickAdd,
 }: {
   products: CatProduct[];
+  /** product ids, best seller first */
+  popular: number[];
   onPick: (productId: number) => void;
   onQuickAdd: (line: CartLine) => void;
 }) {
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<string | null>(null);
+  const [cat, setCat] = useState<string | null>(popular.length ? POPULAR : null);
   const [brand, setBrand] = useState<BrandTab>("all");
   const input = useRef<HTMLInputElement>(null);
 
@@ -41,14 +44,19 @@ export function ProductPicker({
 
   const results = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    // Popular: best sellers in rank order; typing a search looks through everything instead
+    if (cat === POPULAR && !terms.length) {
+      const rank = new Map(popular.map((id, i) => [id, i]));
+      return products.filter((p) => rank.has(p.id) && inBrand(p, brand)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+    }
     return products.filter((p) => {
       if (!inBrand(p, brand)) return false;
-      if (cat && (p.category ?? "Other") !== cat) return false;
+      if (cat && cat !== POPULAR && (p.category ?? "Other") !== cat) return false;
       if (!terms.length) return true;
       const hay = `${p.name} ${p.brand ?? ""} ${p.brandDisplay ?? ""} ${p.category ?? ""} ${p.skus.map((k) => `${k.code} ${k.barcode ?? ""}`).join(" ")}`.toLowerCase();
       return terms.every((t) => hay.includes(t));
     });
-  }, [products, q, cat, brand]);
+  }, [products, popular, q, cat, brand]);
 
   const onEnter = () => {
     const code = q.trim().toUpperCase();
@@ -99,7 +107,7 @@ export function ProductPicker({
                 aria-selected={brand === id}
                 onClick={() => {
                   setBrand(id);
-                  setCat(null);
+                  setCat(popular.length ? POPULAR : null);
                 }}
                 className={`rounded-sm px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.06em] transition ${brand === id ? "bg-white text-brand-600 shadow-card" : "text-[#444] hover:text-brand-600"}`}
               >
@@ -109,6 +117,11 @@ export function ProductPicker({
           </div>
         </div>
         <div className="chip-scroll -mx-6 flex gap-2 overflow-x-auto px-6 pb-3.5">
+          {popular.length > 0 && (
+            <Chip active={cat === POPULAR} onClick={() => setCat(POPULAR)}>
+              ★ Popular
+            </Chip>
+          )}
           <Chip active={!cat} onClick={() => setCat(null)}>
             All categories
           </Chip>
@@ -122,7 +135,7 @@ export function ProductPicker({
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         <div className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">
           {results.length} product{results.length === 1 ? "" : "s"}
-          {cat ? ` · ${cat}` : ""}
+          {cat === POPULAR ? (q.trim() ? " · searching everything" : " · best sellers, last 60 days") : cat ? ` · ${cat}` : ""}
         </div>
         <div className="grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-5">
         {results.map((p) => {
@@ -184,6 +197,8 @@ function brandTab(p: CatProduct): BrandTab {
   const b = `${p.brandDisplay ?? ""} ${p.brand ?? ""}`.toLowerCase();
   return BRAND.tillBrandTabs.find((t) => t.match.some((m) => b.includes(m)))?.id ?? "other";
 }
+
+const POPULAR = "popular";
 
 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 

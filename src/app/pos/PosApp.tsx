@@ -373,7 +373,7 @@ export function PosApp() {
       )}
 
       <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
-        <ProductPicker products={boot.products} onPick={(id) => setConfiguring(id)} onQuickAdd={addLine} />
+        <ProductPicker products={boot.products} popular={boot.popular?.products ?? []} onPick={(id) => setConfiguring(id)} onQuickAdd={addLine} />
 
         <aside className="flex min-h-0 flex-col border-l border-line bg-white">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -483,7 +483,7 @@ export function PosApp() {
         </aside>
       </main>
 
-      {product && <ConfigureDialog product={product} colours={boot.colours} rules={boot.rules} onAdd={addLine} onClose={() => setConfiguring(null)} />}
+      {product && <ConfigureDialog product={product} colours={boot.colours} popularColours={boot.popular?.colours ?? []} rules={boot.rules} onAdd={addLine} onClose={() => setConfiguring(null)} />}
       {paying && <PayDialog total={total} mpesa={boot.mpesa} online={online} reference={boot.terminal.code} defaultPhone="" customer={customer} onComplete={completeSale} onClose={() => setPaying(false)} />}
       {receipt && <Receipt sale={receipt} business={boot.business ?? FALLBACK_BUSINESS} products={boot.products} onClose={() => setReceipt(null)} />}
     </div>

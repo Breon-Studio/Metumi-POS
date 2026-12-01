@@ -11,12 +11,15 @@ const CHART_LABEL: Record<string, string> = BRAND.charts;
 export function ConfigureDialog({
   product: p,
   colours,
+  popularColours,
   rules,
   onAdd,
   onClose,
 }: {
   product: CatProduct;
   colours: Colour[];
+  /** colour ids, most-mixed first */
+  popularColours: number[];
   rules: Rule[];
   onAdd: (line: CartLine) => void;
   onClose: () => void;
@@ -27,7 +30,9 @@ export function ConfigureDialog({
   const [tinted, setTinted] = useState(p.tintMode === "tint" && !canWhite);
   const [chart, setChart] = useState(p.chart ?? Object.keys(BRAND.charts)[0] ?? "");
   const [search, setSearch] = useState("");
-  const [family, setFamily] = useState<string | null>(null);
+  const rank = useMemo(() => new Map(popularColours.map((id, i) => [id, i])), [popularColours]);
+  const hasPopular = (ch: string) => colours.some((c) => c.chart === ch && rank.has(c.id));
+  const [family, setFamily] = useState<string | null>(() => (hasPopular(chart) ? POPULAR : null));
   const [colour, setColour] = useState<Colour | null>(null);
   const [baseOverride, setBaseOverride] = useState<number | null>(null);
   const [fixed, setFixed] = useState<{ name: string; code?: string; hex: string } | null>(p.fixedColours?.[0] ?? null);
@@ -40,7 +45,15 @@ export function ConfigureDialog({
   }, [chartColours]);
   const { matches, total } = useMemo(() => {
     const t = search.trim().toLowerCase();
-    const pool = family ? chartColours.filter((c) => c.family === family) : chartColours;
+    // Popular shades: most-mixed first; typing a name searches the whole chart instead
+    const pool =
+      family === POPULAR
+        ? t
+          ? chartColours
+          : chartColours.filter((c) => rank.has(c.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!)
+        : family
+          ? chartColours.filter((c) => c.family === family)
+          : chartColours;
     if (!t) return { matches: pool.slice(0, SHOW), total: pool.length };
     // names first: starts-with, then contains; an exact chart code still jumps to the top
     const score = (c: Colour) => {
@@ -56,7 +69,7 @@ export function ConfigureDialog({
     };
     const hits = pool.map((c) => [score(c), c] as const).filter(([sc]) => sc < 9).sort((x, y) => x[0] - y[0]).map(([, c]) => c);
     return { matches: hits.slice(0, SHOW), total: hits.length };
-  }, [chartColours, search, family]);
+  }, [chartColours, search, family, rank]);
 
   const resolution = useMemo(() => {
     if (!tinted || !colour) return null;
@@ -166,7 +179,7 @@ export function ConfigureDialog({
                           key={c}
                           role="tab"
                           aria-selected={chart === c}
-                          onClick={() => { setChart(c); setColour(null); setFamily(null); }}
+                          onClick={() => { setChart(c); setColour(null); setFamily(hasPopular(c) ? POPULAR : null); }}
                           className={`rounded-sm px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] ${chart === c ? "bg-white text-brand-600 shadow-card" : "text-[#444]"}`}
                         >
                           {CHART_LABEL[c] ?? c} chart
@@ -181,8 +194,11 @@ export function ConfigureDialog({
                       className="min-w-64 flex-1 rounded border-2 border-line px-3 py-2 outline-none focus:border-brand-600"
                     />
                   </div>
-                  {families.length > 1 && (
+                  {(families.length > 1 || hasPopular(chart)) && (
                     <div className="flex flex-wrap gap-2">
+                      {hasPopular(chart) && (
+                        <FamilyChip active={family === POPULAR} onClick={() => setFamily(POPULAR)}>★ Popular shades</FamilyChip>
+                      )}
                       <FamilyChip active={!family} onClick={() => setFamily(null)}>All colours</FamilyChip>
                       {families.map((f) => (
                         <FamilyChip key={f} active={family === f} onClick={() => setFamily(f)}>{f}</FamilyChip>
@@ -277,6 +293,7 @@ export function ConfigureDialog({
 }
 
 const SHOW = 60;
+const POPULAR = "__popular__";
 const FAMILY_ORDER = ["Whites", "Pastels", "Neutral & Natural", "Soft & Muted", "Clean & Bright", "Accents"];
 const familyRank = (f: string) => {
   const i = FAMILY_ORDER.indexOf(f);

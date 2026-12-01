@@ -40,6 +40,8 @@ export type Bootstrap = {
   business: ReceiptBusinessInfo;
   /** running and upcoming deals (older cached copies may not have it) */
   deals?: DealRule[];
+  /** best sellers and most-mixed shades, best first (older cached copies may not have it) */
+  popular?: { products: number[]; colours: number[] };
 };
 
 export type CartLine = {
