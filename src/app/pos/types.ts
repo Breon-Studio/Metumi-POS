@@ -1,3 +1,4 @@
+import type { Licence } from "@/lib/licence";
 import type { CatProduct, CatSku, CatBase } from "@/server/catalogue";
 import type { EtimsSignature } from "@/db/schema";
 import type { ReceiptBusinessInfo } from "@/components/TaxReceipt";
@@ -36,6 +37,7 @@ export type Bootstrap = {
   customers: PosCustomer[];
   /** sample data is loaded (show a badge) */
   demo?: boolean;
+  licence?: Licence | null;
   /** printed at the top of every receipt */
   business: ReceiptBusinessInfo;
   /** running and upcoming deals (older cached copies may not have it) */

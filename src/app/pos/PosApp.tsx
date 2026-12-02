@@ -12,6 +12,8 @@ import { PayDialog } from "./PayDialog";
 import { Receipt } from "./Receipt";
 import { kes } from "@/lib/units";
 import { Logo } from "@/components/Logo";
+import { LicenceBanner } from "@/components/LicenceBanner";
+import { soldAfterLock } from "@/lib/licence";
 import type { DealRule, PriceTier } from "@/lib/pricing";
 import { pricedCart, skuIndex } from "./pricing";
 import { BRAND, chartLabel } from "@brand/brand";
@@ -250,6 +252,13 @@ export function PosApp() {
         serverBalance = typeof j.customerBalance === "number" ? j.customerBalance : null;
         if (j.etims) etims = j.etims;
         if (j.stockWarning) setToast("Sold more than the system shows in stock. Check the count.");
+      } else if (res.status === 402) {
+        // subscription lapsed: nothing was recorded, so take it off the till and lock the pay button
+        await queue.remove(id);
+        if (j.licence) setBoot({ ...boot, licence: j.licence });
+        setToast(j.error ?? "Subscription lapsed");
+        setPending(await queue.all());
+        return;
       } else if (res.status === 422 || res.status === 400) {
         // the server refused this sale (e.g. M-Pesa not confirmed); don't keep retrying it
         await queue.remove(id);
@@ -313,6 +322,7 @@ export function PosApp() {
   if (auth === "login" || !boot) return <LoginScreen onLoggedIn={loadBootstrap} />;
 
   const failed = pending.filter((p) => p.permanent);
+  const locked = soldAfterLock(boot.licence, now);
 
   return (
     <div className="flex h-screen flex-col">
@@ -348,6 +358,7 @@ export function PosApp() {
           </button>
         </div>
       </header>
+      <LicenceBanner licence={locked ? { ...boot.licence!, status: "locked" } : boot.licence} />
 
       {failed.length > 0 && (
         <div className="bg-red-100 px-4 py-2 text-sm text-red-800">
@@ -473,11 +484,11 @@ export function PosApp() {
               <span className="font-serif text-3xl">{kes(total)}</span>
             </div>
             <button
-              disabled={!cart.length}
+              disabled={!cart.length || locked}
               onClick={() => setPaying(true)}
               className="w-full rounded bg-brand-600 py-4 text-sm font-semibold uppercase tracking-[0.08em] text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-700 disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none"
             >
-              Take payment
+              {locked ? "Subscription lapsed" : "Take payment"}
             </button>
           </div>
         </aside>

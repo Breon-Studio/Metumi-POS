@@ -5,6 +5,10 @@ import { posSaleInput, recordPosSale } from "@/server/sales";
 import { jsonError } from "@/server/http";
 import { SaleError } from "@/server/sales";
 import { retryPending, signSaleWithin } from "@/server/etims";
+import { currentLicence } from "@/server/licence";
+import { soldAfterLock } from "@/lib/licence";
+
+const LAPSED = "Subscription lapsed: this sale stays on the till until it is renewed";
 
 /**
  * Record one sale, or a batch queued while the till was offline.
@@ -15,12 +19,18 @@ export async function POST(req: Request) {
   const user = await apiUser();
   if (user instanceof Response) return user;
   try {
+    const licence = currentLicence();
     const body = await req.json();
     if (Array.isArray(body?.sales)) {
       const results = [];
       for (const raw of body.sales) {
         try {
           const sale = posSaleInput.parse(raw);
+          // not permanent: the till keeps it queued and it syncs once the subscription is renewed
+          if (soldAfterLock(licence, sale.soldAt)) {
+            results.push({ id: sale.id, ok: false, permanent: false, error: LAPSED });
+            continue;
+          }
           const r = await recordPosSale(sale, user.id);
           results.push({ ok: true, ...r, etims: await signSaleWithin(r.id, 4000) });
         } catch (e) {
@@ -32,6 +42,7 @@ export async function POST(req: Request) {
       return Response.json({ results });
     }
     const sale = posSaleInput.parse(body);
+    if (soldAfterLock(licence, sale.soldAt)) return Response.json({ error: "Subscription lapsed: renew it to take new sales", licence }, { status: 402 });
     const r = await recordPosSale(sale, user.id);
     const etims = await signSaleWithin(r.id);
     // any earlier sale that couldn't be signed gets another try once this response is sent

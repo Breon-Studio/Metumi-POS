@@ -9,6 +9,7 @@ import { demoDataLoaded } from "@/server/demo";
 import { receiptBusiness } from "@/server/etims/config";
 import { currentDeals } from "@/server/pricing";
 import { popularForTill } from "@/server/reports";
+import { currentLicence } from "@/server/licence";
 
 /** Everything the till needs to sell offline. Cached on the device. */
 export async function GET() {
@@ -47,5 +48,6 @@ export async function GET() {
     business: receiptBusiness(),
     deals,
     popular,
+    licence: currentLicence(),
   });
 }
