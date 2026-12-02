@@ -3,6 +3,7 @@ import { asc, sql } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { LinkBtn, PageHeader, td, th, btnGhost } from "@/components/ui";
 import { kes } from "@/lib/units";
+import { allWords } from "@/server/search";
 import { StockFilters } from "./StockFilters";
 import { SORTS } from "./sorts";
 
@@ -71,7 +72,8 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
       left join stock_levels l on l.sku_id=k.id
       left join skus pk on pk.id=k.stock_from_sku_id
       where k.active and p.active
-        and (${q} = '' or p.name ilike ${like} or k.code ilike ${like} or br.name ilike ${like} or br.display_name ilike ${like} or coalesce(k.barcode,'') = ${q})
+        and (${q} = '' or p.name ilike ${like} or k.code ilike ${like} or br.name ilike ${like} or br.display_name ilike ${like} or coalesce(k.barcode,'') = ${q}
+             or ${allWords(sql`p.name || ' ' || k.label || ' ' || coalesce(b.name, '') || ' ' || coalesce(br.display_name, br.name, '') || ' ' || k.code`, q)})
         and (${brand} = '' or p.brand_id = ${brand || 0}::int)
         and (${category} = '' or p.category_id = ${category || 0}::int)
       group by k.id, p.name, br.name, br.display_name, c.name, c.sort_order, b.name, b.tier, pk.code`),
@@ -111,7 +113,7 @@ export default async function StockPage(props: PageProps<"/admin/stock">) {
         }
       />
       {typeof sp.received === "string" && (
-        <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Delivery #{sp.received} received and stock updated.</p>
+        <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Delivery #{sp.received} received and stock updated. <Link href={`/admin/stock/deliveries/${sp.received}`} className="underline">View the delivery</Link></p>
       )}
 
       <StockFilters

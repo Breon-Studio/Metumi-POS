@@ -1,10 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { AdminNav } from "./AdminNav";
 import { LogoutButton } from "./LogoutButton";
+
+/** Search box: "/" anywhere on the page jumps into it, like most admin tools. */
+function SearchBox({ onSearch }: { onSearch?: () => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) && !t.isContentEditable && ref.current?.offsetParent) {
+        e.preventDefault();
+        ref.current.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form action="/admin/search" onSubmit={onSearch} role="search">
+      <input
+        ref={ref}
+        name="q"
+        type="search"
+        aria-label="Search everything"
+        placeholder="Search…  /"
+        className="w-full rounded border border-stone-300 bg-cream/60 px-3 py-1.5 text-sm outline-none placeholder:text-stone-400 focus:border-brand-600 focus:bg-white"
+      />
+    </form>
+  );
+}
 
 const posBtn = "block rounded border-2 border-brand-600 bg-brand-600 py-2 text-center text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-brand-700";
 
@@ -25,6 +53,9 @@ export function Sidebar({ collapsed: initial, cookie, user }: { collapsed: boole
         <Link href="/pos" title="Open POS" className="rounded bg-brand-600 px-1.5 py-1 text-[0.6rem] font-bold uppercase text-white hover:bg-brand-700">
           POS
         </Link>
+        <Link href="/admin/search" title="Search everything" aria-label="Search everything" className="rounded px-2 py-1 text-lg text-stone-500 hover:bg-cream hover:text-brand-600">
+          ⌕
+        </Link>
       </nav>
     );
 
@@ -42,6 +73,9 @@ export function Sidebar({ collapsed: initial, cookie, user }: { collapsed: boole
         <Link href="/pos" className={posBtn}>
           Open POS
         </Link>
+        <div className="mt-3">
+          <SearchBox />
+        </div>
       </div>
       {/* the menu scrolls on its own, so nothing below it can be pushed off screen */}
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -74,6 +108,9 @@ export function MobileHeader() {
       </div>
       {open && (
         <div className="max-h-[70vh] overflow-y-auto border-t border-line px-3 py-3">
+          <div className="px-3 pb-3">
+            <SearchBox onSearch={() => setOpen(false)} />
+          </div>
           <AdminNav onNavigate={() => setOpen(false)} />
           <div className="px-3 pt-3 text-xs">
             <LogoutButton />

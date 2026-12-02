@@ -11,10 +11,10 @@ const GROUPS: { label: string; items: Item[] }[] = [
   { label: "Customers", items: [["/admin/customers", "Customers"], ["/admin/credit", "Credit tracker"]] },
   {
     label: "Stock",
-    items: [["/admin/stock", "Stock levels"], ["/admin/stock/receive", "Receive stock"], ["/admin/stock/takes", "Stock takes"], ["/admin/stock/expiry", "Shelf life"], ["/admin/suppliers", "Suppliers"]],
+    items: [["/admin/stock", "Stock levels"], ["/admin/stock/receive", "Receive stock"], ["/admin/stock/deliveries", "Deliveries"], ["/admin/stock/history", "Stock history"], ["/admin/stock/takes", "Stock takes"], ["/admin/stock/expiry", "Shelf life"], ["/admin/suppliers", "Suppliers"]],
   },
   { label: "Catalogue", items: [["/admin/products", "Products"], ...(BRAND.features.tinting ? ([["/admin/colours", "Tint formulas"]] as Item[]) : [])] },
-  { label: "Money & tax", items: [["/admin/reports", "Reports"], ["/admin/payments", "M-Pesa check"], ["/admin/etims", "KRA eTIMS"]] },
+  { label: "Money & tax", items: [["/admin/reports", "Reports"], ["/admin/payments", "Payments"], ["/admin/etims", "KRA eTIMS"]] },
   { label: "Settings", items: [["/admin/tills", "Tills"], ["/admin/users", "Users"]] },
 ];
 const ALL = ["/admin", ...GROUPS.flatMap((g) => g.items.map(([h]) => h))];

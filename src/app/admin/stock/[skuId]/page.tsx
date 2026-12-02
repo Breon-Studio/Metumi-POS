@@ -7,14 +7,10 @@ import { adjustStock } from "../actions";
 import { kes } from "@/lib/units";
 import { fmtDay, listBatches } from "@/server/batches";
 import { ExpiryChip } from "../ExpiryChip";
+import { REASON } from "@/lib/stock-reasons";
 
 export const metadata = { title: "Stock item" };
 
-const REASON: Record<string, string> = {
-  opening: "Opening", receive: "Received", sale: "Till sale", sale_void: "Sale voided", web_order: "Web order",
-  web_order_cancel: "Web order cancelled", adjustment: "Adjustment", count: "Stock take", transfer_in: "Transfer in",
-  transfer_out: "Transfer out", return: "Customer return", damage: "Damaged", expired: "Expired",
-};
 
 export default async function SkuStock(props: PageProps<"/admin/stock/[skuId]">) {
   const id = Number((await props.params).skuId);

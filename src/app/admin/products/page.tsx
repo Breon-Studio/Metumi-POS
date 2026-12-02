@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { allWords } from "@/server/search";
 import { LinkBtn, PageHeader, btnGhost, input, td, th } from "@/components/ui";
 
 export const metadata = { title: "Products" };
@@ -17,6 +18,7 @@ export default async function ProductsPage(props: PageProps<"/admin/products">) 
              (select count(*)::int from skus k where k.product_id=p.id and k.active) skus
       from products p left join brands b on b.id=p.brand_id left join categories c on c.id=p.category_id
       where ${q} = '' or p.name ilike ${"%" + q + "%"} or b.name ilike ${"%" + q + "%"} or b.display_name ilike ${"%" + q + "%"}
+            or ${allWords(sql`p.name || ' ' || coalesce(b.display_name, b.name, '') || ' ' || coalesce(c.name, '')`, q)}
       order by c.sort_order, p.name`)
   ).rows as Row[];
   return (

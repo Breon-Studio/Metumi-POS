@@ -13,8 +13,10 @@ What every deployment gets:
   - deals and bulk prices;
   - optional paint tinting with bases and colour charts.
 - **Back office** (`/admin`):
-  - stock levels, receiving with batch numbers and expiry dates, stock takes and shelf life;
-  - sales, voids and web orders;
+  - one search box (press `/`) for receipts, M-Pesa codes, customers, phone numbers, products, barcodes, suppliers,
+    invoices, batch numbers and colours;
+  - stock levels, receiving with batch numbers and expiry dates, deliveries, stock history, stock takes and shelf life;
+  - sales, voids, web orders and payments, each searchable and filterable;
   - products, deals, customers and credit, suppliers and payables;
   - M-Pesa reconciliation, KRA eTIMS, tills and users.
 - **Reports** (Excel): daily (with cash-up), annual sales and VAT for audits, the monthly stock report, and stock takes.
