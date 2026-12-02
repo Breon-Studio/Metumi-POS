@@ -61,3 +61,71 @@ export function StatusPill({ status }: { status: string }) {
   };
   return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${c[status] ?? "bg-stone-100"}`}>{status.replace("_", " ")}</span>;
 }
+
+/* ---------------- lists: search params, dates, paging ---------------- */
+
+type Params = Record<string, string | string[] | undefined>;
+
+/** A search-param value as a trimmed string ("" when missing or repeated). */
+export const param = (v: string | string[] | undefined) => (typeof v === "string" ? v.trim() : "");
+
+/** "2 Dec 2026, 14:05", Nairobi time. */
+export const when = (t: string | Date) => new Date(t).toLocaleString("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
+
+/** Rows to show on a long list: ?n= grows by `step` with each "Show more" (capped so a page stays quick). */
+export const pageSize = (sp: Params, step = 200) => Math.min(Math.max(Number(param(sp.n)) || step, step), 5000);
+
+/** "Show more" under a list fetched with `limit n + 1`; renders only when there are more rows than shown. */
+export function ShowMore({ more, path, sp, n, step = 200 }: { more: boolean; path: string; sp: Params; n: number; step?: number }) {
+  if (!more) return null;
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && v && k !== "n") q.set(k, v);
+  q.set("n", String(n + step));
+  return (
+    <div className="mt-4 text-center">
+      <Link href={`${path}?${q}`} scroll={false} className={btnGhost}>
+        Show {step} more
+      </Link>
+    </div>
+  );
+}
+
+/** White table card used by the list pages. */
+export function TableCard({ head, children, empty, cols }: { head: React.ReactNode; children: React.ReactNode; empty?: string | false; cols: number }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line bg-white shadow-card">
+      <table className="w-full">
+        <thead className="border-b border-line bg-cream">
+          <tr>{head}</tr>
+        </thead>
+        <tbody className="divide-y">
+          {children}
+          {empty && (
+            <tr>
+              <td colSpan={cols} className={`${td} py-8 text-center text-stone-500`}>
+                {empty}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A GET filter bar: wraps inputs and selects; Enter or the button applies them. */
+export function FilterBar({ children, clear }: { children: React.ReactNode; clear?: string }) {
+  return (
+    <form className="mb-4 flex flex-wrap items-center gap-2">
+      {children}
+      <button className={btnGhost}>Show</button>
+      {clear && (
+        <Link href={clear} className="text-xs text-stone-500 underline hover:text-brand-600">
+          Clear
+        </Link>
+      )}
+    </form>
+  );
+}
+
+export const select = `${input} pr-8`;

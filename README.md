@@ -5,8 +5,9 @@ prices to metumipaints.com and receives the site's orders.
 
 - **POS** (`/pos`): a till for tablets and PCs. It handles barcode scanning, Crown and DuraCoat chart tinting with base
   selection, split payments (cash, M-Pesa STK push, M-Pesa till code, card), 80 mm receipts, and keeps selling offline.
-- **Back office** (`/admin`): dashboard, stock levels and history, receiving deliveries, stock takes, sales and voids,
-  web orders, products/bases/prices, tint formula import, M-Pesa reconciliation, tills, users.
+- **Back office** (`/admin`): one search box (press `/`) for receipts, M-Pesa codes, customers, phone numbers, products,
+  barcodes, suppliers, invoices, batch numbers and colours; dashboard, stock levels and history, deliveries, stock takes,
+  sales and voids, web orders, payments, products/bases/prices, tint formula import, M-Pesa reconciliation, tills, users.
 - **Website API** (`/api/public/*`): a catalogue feed in the same format the site already reads, a tint/base lookup,
   and order intake.
 

@@ -132,7 +132,11 @@ export default async function SupplierPage(props: PageProps<"/admin/suppliers/[i
                 {(deliveries.rows as { id: number; created_at: string; reference: string | null; total: number; lines: number; units: number }[]).map((d) => (
                   <tr key={d.id}>
                     <td className={td}>{fmt(d.created_at)}</td>
-                    <td className={`${td} font-mono text-xs`}>{d.reference ?? `#${d.id}`}</td>
+                    <td className={`${td} font-mono text-xs`}>
+                      <Link href={`/admin/stock/deliveries/${d.id}`} className="underline hover:text-brand-600">
+                        {d.reference ?? `#${d.id}`}
+                      </Link>
+                    </td>
                     <td className={`${td} text-right`}>
                       {d.lines} line{d.lines === 1 ? "" : "s"} · {d.units} unit{d.units === 1 ? "" : "s"}
                     </td>
