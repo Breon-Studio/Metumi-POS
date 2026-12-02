@@ -13,6 +13,7 @@ import { priceLines, type PricedItem } from "@/lib/pricing";
 import { currentDeals } from "@/server/pricing";
 import { effectiveTaxType } from "@/lib/tax";
 import { etimsConfig } from "@/server/etims/config";
+import { currentLicence } from "@/server/licence";
 
 const orderInput = z.object({
   customer: z.object({
@@ -42,6 +43,9 @@ const orderInput = z.object({
 export async function POST(req: Request) {
   const headers = corsHeaders(req);
   try {
+    if (currentLicence()?.status === "locked") {
+      return Response.json({ error: "Online ordering is unavailable right now. Call or WhatsApp us to order." }, { status: 503, headers });
+    }
     if (rateLimited(`order:${clientIp(req)}`, 10, 60 * 60_000)) {
       return Response.json({ error: "Too many orders from this connection. Call or WhatsApp us." }, { status: 429, headers });
     }

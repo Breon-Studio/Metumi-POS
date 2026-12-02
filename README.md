@@ -322,6 +322,20 @@ VAT breakdown.
 Printing: an 80 mm thermal printer (USB or network) set as the till's default printer. In Chrome's print
 dialog pick that printer, paper 80 mm, margins none. Kiosk mode (`--kiosk-printing`) skips the dialog.
 
+## Subscription
+
+Metumi's Vercel project has `PAID_UNTIL` (`YYYY-MM-DD`). Only Breon Studio sets it. Unset means no check.
+
+| When | What happens |
+|---|---|
+| The 7 days up to `PAID_UNTIL` | Reminder banner in the back office and on the till |
+| Up to 7 days after (grace) | Red banner. Everything still works |
+| From the 8th day | The till can't take new sales and web orders get a 503. The back office, reports and exports still work |
+
+Sales made offline before the lock day still sync. Sales made after it stay queued on the till and sync once the
+subscription is renewed. To renew, change `PAID_UNTIL` and redeploy. To end a contract, give the client their export,
+then pause the Vercel project. The logic is in `src/lib/licence.ts`; `npx tsx scripts/check-licence.ts` checks it.
+
 ## Demo data
 
 `scripts/demo-data.ts` fills the system with about six weeks of invented trading so it can be seen working:
