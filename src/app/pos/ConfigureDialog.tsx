@@ -37,6 +37,7 @@ export function ConfigureDialog({
   const [baseOverride, setBaseOverride] = useState<number | null>(null);
   const [fixed, setFixed] = useState<{ name: string; code?: string; hex: string } | null>(p.fixedColours?.[0] ?? null);
   const [qty, setQty] = useState(1);
+  const [mixAnyway, setMixAnyway] = useState(false);
 
   const chartColours = useMemo(() => colours.filter((c) => c.chart === chart), [colours, chart]);
   const families = useMemo(() => {
@@ -94,7 +95,9 @@ export function ConfigureDialog({
     return prices.length ? `from ${kes(Math.min(...prices))} · pick a colour` : "";
   };
   const unit = sku ? sku.price + (tinted ? sku.tintFee : 0) : 0;
-  const ready = !!sku && (!tinted || !!colour) && (p.tintMode !== "fixed" || !!fixed || !p.fixedColours?.length);
+  // another maker's chart: its formulas are for that maker's bases, so block unless overridden
+  const wrongChart = tinted && !!p.chart && chart !== p.chart;
+  const ready = !!sku && (!tinted || !!colour) && (!wrongChart || mixAnyway) && (p.tintMode !== "fixed" || !!fixed || !p.fixedColours?.length);
 
   const add = () => {
     if (!sku) return;
@@ -179,7 +182,7 @@ export function ConfigureDialog({
                           key={c}
                           role="tab"
                           aria-selected={chart === c}
-                          onClick={() => { setChart(c); setColour(null); setFamily(hasPopular(c) ? POPULAR : null); }}
+                          onClick={() => { setChart(c); setColour(null); setMixAnyway(false); setFamily(hasPopular(c) ? POPULAR : null); }}
                           className={`rounded-sm px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.06em] ${chart === c ? "bg-white text-brand-600 shadow-card" : "text-[#444]"}`}
                         >
                           {CHART_LABEL[c] ?? c} chart
@@ -200,9 +203,34 @@ export function ConfigureDialog({
                         <FamilyChip active={family === POPULAR} onClick={() => setFamily(POPULAR)}>★ Popular shades</FamilyChip>
                       )}
                       <FamilyChip active={!family} onClick={() => setFamily(null)}>All colours</FamilyChip>
-                      {families.map((f) => (
-                        <FamilyChip key={f} active={family === f} onClick={() => setFamily(f)}>{f}</FamilyChip>
-                      ))}
+                      {/* one family is the whole chart, so its chip would repeat "All colours" */}
+                      {families.length > 1 &&
+                        families.map((f) => (
+                          <FamilyChip key={f} active={family === f} onClick={() => setFamily(f)}>{f}</FamilyChip>
+                        ))}
+                    </div>
+                  )}
+                  {wrongChart && p.chart && (
+                    <div role="alert" className="rounded-lg border-2 border-red-300 bg-red-50 p-3 text-sm text-red-800">
+                      <div className="font-semibold">
+                        {CHART_LABEL[chart] ?? chart} colours can&apos;t be mixed in {p.brandDisplay ?? p.brand} bases.
+                      </div>
+                      <div className="mt-0.5">The formulas are made for that maker&apos;s own bases, so the shade won&apos;t match. Pick from the {CHART_LABEL[p.chart] ?? p.chart} chart.</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-4">
+                        <button
+                          onClick={() => { setChart(p.chart!); setColour(null); setMixAnyway(false); setFamily(hasPopular(p.chart!) ? POPULAR : null); }}
+                          className="rounded bg-red-700 px-4 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-white hover:bg-red-800"
+                        >
+                          Use the {CHART_LABEL[p.chart] ?? p.chart} chart
+                        </button>
+                        {mixAnyway ? (
+                          <span className="text-xs text-stone-500">Mixing anyway: match it by eye on the machine.</span>
+                        ) : (
+                          <button onClick={() => setMixAnyway(true)} className="text-[11px] text-stone-400 underline hover:text-stone-600">
+                            mix anyway
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3">
